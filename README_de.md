@@ -42,6 +42,8 @@ Der Adapter ist ein unabhängiges Projekt und steht in keiner Verbindung zu Sung
   `53051_Charge_discharge_command`. Diese IDs beim Textersatz mit ändern.
 - **Falle Weißliste:** Das WiNet-S2 hat eine IP-Weißliste für Modbus TCP. Nicht eingetragene Absender bekommen
   sofort `ECONNRESET` – die IP des ioBroker-Rechners (nach NAT) im WiNet eintragen.
+  Das ältere **WiNet-S** (ohne Zusatz) hat laut Nutzerberichten keine solche Liste und nimmt auch mehrere
+  Modbus-Clients gleichzeitig an.
 - Die Vorgabetabellen sind englisch beschriftet; Namen, Klartexte, Einheiten und Grenzen lassen sich in den
   Registertabellen ändern, ohne dass sich die IDs ändern.
 - **Register-Vorlage:** Neben den vorab gelesenen Registern stehen 206 weitere bekannte Sungrow-Register im

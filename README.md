@@ -74,6 +74,8 @@ during which the bus is blocked. With a generic Modbus instance this leads to:
 - The WiNet-S2 has an **IP allow list for Modbus TCP**. A client that is not on that list gets its connection
   accepted and then reset at the first request (`ECONNRESET`) – it looks like a network problem. Add the IP
   address of the ioBroker host (as seen by the WiNet, i.e. after NAT) in the WiNet web interface.
+  The older **WiNet-S** (without suffix) has no such list according to user reports and also accepts several
+  Modbus clients at the same time.
 - Only one Modbus client at a time should talk to the WiNet. Disable other Modbus instances that poll the same
   gateway before enabling this adapter.
 - js-controller >= 6.0.11, **admin >= 8.2.0** (the configuration page uses React components of the admin), Node.js >= 22.

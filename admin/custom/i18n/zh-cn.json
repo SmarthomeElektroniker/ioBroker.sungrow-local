@@ -110,7 +110,7 @@
     "sgl_holdingChip": "Holding",
     "sgl_holdingRegs": "Holding 寄存器（FC3，设置）",
     "sgl_host": "WiNet-S2 的 IP 地址",
-    "sgl_hostHelp": "在 WiNet 网页界面中，必须将此 ioBroker 的地址加入 Modbus 白名单",
+    "sgl_hostHelp": "仅 WiNet-S2：在 WiNet 网页界面中，必须将此 ioBroker 的地址加入 Modbus 白名单",
     "sgl_houseUnbalanced": "无法平衡",
     "sgl_houseUnbalancedHint": "未知来源？（例如逆变器未测量的发电设备）",
     "sgl_inactive": "未激活",

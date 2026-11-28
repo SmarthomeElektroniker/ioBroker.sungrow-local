@@ -110,7 +110,7 @@
     "sgl_holdingChip": "Holding",
     "sgl_holdingRegs": "Holding-Register (FC3, Einstellungen)",
     "sgl_host": "IP-Adresse des WiNet-S2",
-    "sgl_hostHelp": "In der WiNet-Weboberfläche muss die Adresse dieses ioBrokers in der Modbus-Weißliste stehen",
+    "sgl_hostHelp": "Nur WiNet-S2: In der WiNet-Weboberfläche muss die Adresse dieses ioBrokers in der Modbus-Weißliste stehen",
     "sgl_houseUnbalanced": "nicht bilanzierbar",
     "sgl_houseUnbalancedHint": "unbekannte Quelle? (z. B. ein Erzeuger, den der Wechselrichter nicht misst)",
     "sgl_inactive": "inaktiv",

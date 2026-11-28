@@ -110,7 +110,7 @@
     "sgl_holdingChip": "Holding",
     "sgl_holdingRegs": "Rejestr Holding (FC3, ustawienia)",
     "sgl_host": "Adres IP WiNet-S2",
-    "sgl_hostHelp": "W interfejsie WWW WiNet adres tego ioBroker musi znajdować się na białej liście Modbus",
+    "sgl_hostHelp": "Tylko WiNet-S2: W interfejsie WWW WiNet adres tego ioBroker musi znajdować się na białej liście Modbus",
     "sgl_houseUnbalanced": "bilans się nie zgadza",
     "sgl_houseUnbalancedHint": "nieznane źródło? (np. wytwórca, którego falownik nie mierzy)",
     "sgl_inactive": "nieaktywny",

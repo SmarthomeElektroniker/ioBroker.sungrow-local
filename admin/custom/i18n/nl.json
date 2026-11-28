@@ -110,7 +110,7 @@
     "sgl_holdingChip": "Holding",
     "sgl_holdingRegs": "Holding-register (FC3, instellingen)",
     "sgl_host": "IP-adres van de WiNet-S2",
-    "sgl_hostHelp": "In de webinterface van de WiNet moet het adres van deze ioBroker op de Modbus-whitelist staan",
+    "sgl_hostHelp": "Alleen WiNet-S2: In de webinterface van de WiNet moet het adres van deze ioBroker op de Modbus-whitelist staan",
     "sgl_houseUnbalanced": "niet te balanceren",
     "sgl_houseUnbalancedHint": "onbekende bron? (bijv. een opwekker die de omvormer niet meet)",
     "sgl_inactive": "inactief",

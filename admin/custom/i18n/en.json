@@ -110,7 +110,7 @@
     "sgl_holdingChip": "Holding",
     "sgl_holdingRegs": "Holding register (FC3, settings)",
     "sgl_host": "IP address of the WiNet-S2",
-    "sgl_hostHelp": "In the WiNet web interface the address of this ioBroker must be in the Modbus whitelist",
+    "sgl_hostHelp": "WiNet-S2 only: In the WiNet web interface the address of this ioBroker must be in the Modbus whitelist",
     "sgl_houseUnbalanced": "not balanceable",
     "sgl_houseUnbalancedHint": "unknown source? (e.g. a generator the inverter does not measure)",
     "sgl_inactive": "inactive",
