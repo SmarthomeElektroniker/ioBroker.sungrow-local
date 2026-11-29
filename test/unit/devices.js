@@ -374,6 +374,31 @@ describe('devices: detection against simulated answers', () => {
         assert.strictEqual(det.meterPower, undefined);
     });
 
+    it('SH20T as measured 29.11.2026: meter voltage 5741 answers exception 2, meter power -29 W -> meter yes; 0 W -> unknown', async () => {
+        const input = {
+            4999: 0x0e26,
+            5000: 200,
+            5001: 1,
+            13019: 5760,
+            13020: 166,
+            13021: 9484,
+            13022: 786,
+            13023: 990,
+            13038: 405,
+            5600: 65507,
+            5601: 65535,
+        };
+        const real = await D.detect(fakeRead({ input, holding: { 13049: 0 }, exceptions: [5740] }).read);
+        assert.strictEqual(real.meter, 'yes');
+        assert.strictEqual(real.meterPower, -29);
+        assert.strictEqual(real.batteryLevel, 78.6);
+        assert.strictEqual(real.outputType, 1);
+        const zero = await D.detect(
+            fakeRead({ input: { ...input, 5600: 0, 5601: 0 }, holding: { 13049: 0 }, exceptions: [5740] }).read,
+        );
+        assert.strictEqual(zero.meter, 'unknown');
+    });
+
     it('SG10RT with meter: no hybrid reads (13000 ff.), meter from 5083', async () => {
         const { read, reads } = fakeRead({
             input: { 4999: 0x2433, 5000: 100, 5082: s32(1200)[0], 5083: s32(1200)[1] },
