@@ -27,7 +27,9 @@ const { explain, resolve, implausible } = require('./lib/convert');
 const { Poller } = require('./lib/poller');
 const { BatteryController, STATES: BATTERY_STATES } = require('./lib/batteryControl');
 const { analyse } = require('./lib/load');
-const { SungrowDeviceManagement } = require('./lib/deviceManager');
+const { SungrowDeviceManagement, batteryModel } = require('./lib/deviceManager');
+const D = require('./lib/devices');
+const { CHANNEL: DEVICE_CHANNEL, DEVICE_STATES } = require('./lib/deviceStates');
 const {
     T,
     DIAG,
@@ -107,6 +109,8 @@ class SungrowLocal extends utils.Adapter {
         this.lastQueueLength = -1;
         /** registers whose first value was checked for plausibility */
         this.checked = new Set();
+        /** registers whose "no value" answer was logged (once per start) */
+        this.noValueLogged = new Set();
         /** last device read of the conversion helper (to not read on every key stroke) */
         this.lastProbe = null;
         this.probeRunning = null;
@@ -121,6 +125,23 @@ class SungrowLocal extends utils.Adapter {
         this.deviceManagement = new SungrowDeviceManagement(this);
         /** safe battery control (control.battery.*, off by default) */
         this.battery = new BatteryController(this);
+        /**
+         * device detection (info.device.*): last detection (also from the previous run), effective device
+         * (settings of the user overrule the detection), detection of this run done, running detection
+         */
+        this.device = {
+            /** @type {import('./lib/devices').Detection|null} */
+            detection: null,
+            /** @type {import('./lib/devices').Resolved} */
+            resolved: D.resolve({}, null),
+            fresh: false,
+            /** @type {Promise<any>|null} */
+            running: null,
+            unit2Seen: false,
+            retry: null,
+            /** written texts (info.device.*), to warn once */
+            lastLock: undefined,
+        };
     }
 
     /**
@@ -291,6 +312,8 @@ class SungrowLocal extends utils.Adapter {
         );
         await this.subscribeStatesAsync('holdingRegisters.*');
         await this.subscribeStatesAsync('inputRegisters.*');
+        // device detection of the previous run: writing is checked against it until the device answers
+        await this.setupDeviceInfo();
         await this.setupBatteryControl();
 
         const host = String(c.host || '').trim();
@@ -315,6 +338,7 @@ class SungrowLocal extends utils.Adapter {
             doNotUseWriteMultipleRegisters: c.doNotUseWriteMultipleRegisters !== false,
             round,
             plausibilityConfirm: Math.max(0, Math.round(num(c.plausibilityConfirm, 3))),
+            noValueAsNull: c.noValueAsNull !== false,
             createClient: () => new ModbusRTU(),
             timers: {
                 setTimeout: (cb, ms) => this.setTimeout(cb, ms),
@@ -336,14 +360,41 @@ class SungrowLocal extends utils.Adapter {
             this.background(() => this.setStateChangedAsync('info.connection', on, true), 'info.connection');
             this.log[on ? 'info' : 'warn'](on ? 'Connected to the gateway' : 'Connection to the gateway lost');
             if (on) {
-                this.battery.onConnected();
+                // detect the device first (once per start): the battery control may write after the connect
+                this.background(async () => {
+                    try {
+                        await this.detectDevice('connect');
+                    } finally {
+                        this.battery.onConnected();
+                    }
+                }, 'device detection');
             }
         });
         p.on('connectFailed', ({ error }) => this.log.warn(`Connect failed: ${error}`));
         p.on('reconnect', ({ reason }) => this.background(() => this.onReconnect(reason), 'reconnect counter'));
         p.on('values', ({ values }) => {
-            for (const { reg, val } of values) {
+            for (const { reg, val, noValue } of values) {
+                if (reg.deviceId === 2 && val !== null && !this.device.unit2Seen) {
+                    // a Sungrow battery answers at unit 2: accessory of the detection
+                    this.device.unit2Seen = true;
+                    this.background(() => this.onUnit2Seen(), 'device detection');
+                }
                 if (val === null) {
+                    if (noValue) {
+                        // "no value" of the device (0xFFFF / 0x7FFF ...): the state shows null instead of 6553.5
+                        const nid = `${this.namespace}.${reg.id}`;
+                        this.lastValAt.set(nid, Date.now());
+                        if (this.lastVal.get(nid) !== null) {
+                            if (!this.noValueLogged.has(nid)) {
+                                this.noValueLogged.add(nid);
+                                this.log.info(
+                                    `${reg.id}: the device reports "no value" (register not supported by this model or value not available) - state null`,
+                                );
+                            }
+                            this.lastVal.set(nid, null);
+                            this.background(() => this.setState(reg.id, null, true), 'register values');
+                        }
+                    }
                     continue;
                 }
                 const id = `${this.namespace}.${reg.id}`;
@@ -1153,6 +1204,18 @@ class SungrowLocal extends utils.Adapter {
             }
             return;
         }
+        // device family: only registers the protocol of the (detected or chosen) family lists; SG and unknown
+        // devices are never written
+        const gate = D.writeCheck(D.resolve(this.config, this.device.detection), reg, isWallboxEms(reg));
+        if (!gate.ok) {
+            const why = D.reasonText(gate);
+            this.log.warn(`${id}: ${why} - write of ${state.val} rejected`);
+            this.logWrite(reg, state.val, 'notSupported', why);
+            if (this.lastVal.has(id)) {
+                this.restoreValue(id);
+            }
+            return;
+        }
         if (!this.poller) {
             this.log.warn(`${id}: not connected - write ignored`);
             return;
@@ -1228,6 +1291,32 @@ class SungrowLocal extends utils.Adapter {
         }
         if (obj.command.startsWith('dm:')) {
             // device manager: answered by lib/deviceManager.js (@iobroker/dm-utils)
+            return;
+        }
+        if (obj.command === 'detect' || obj.command === 'deviceInfo') {
+            let res;
+            try {
+                if (obj.command === 'detect') {
+                    await this.detectDevice('admin', true);
+                }
+                res = {
+                    ok: true,
+                    detection: this.device.detection,
+                    resolved: this.device.resolved,
+                    writeLockText: this.device.resolved.writeLock
+                        ? D.reasonText({
+                              reason: this.device.resolved.writeLock,
+                              args: this.device.resolved.writeLockArgs,
+                          })
+                        : '',
+                    connected: !!(this.poller && this.poller.connected),
+                };
+            } catch (e) {
+                res = { ok: false, error: (e && e.message) || String(e) };
+            }
+            if (obj.callback) {
+                this.sendTo(obj.from, obj.command, res, obj.callback);
+            }
             return;
         }
         if (obj.command === 'probe' || obj.command === 'wizardTest' || obj.command === 'analyse') {
@@ -1385,29 +1474,33 @@ class SungrowLocal extends utils.Adapter {
                 };
             }
             const out = { ok: true, shared: !own, ms: 0, unit };
-            // device type code: Sungrow document 5000 = protocol 4999 (FC4)
-            const type = await read(4, unit, 4999, 1);
-            out.deviceTypeCode = type.readUInt16BE(0);
+            // device type code (Sungrow document 5000 = protocol 4999, FC4), family, battery, meter, EMS mode
+            const det = await D.detect(read, { unit, unit2: !!q.battery2 });
+            out.deviceTypeCode = det.typeCode;
+            out.detection = det;
+            out.resolved = D.resolve({}, det);
             try {
                 out.serial = String(extract('string', 10, await read(4, unit, 4989, 10), 0)).trim();
             } catch (e) {
                 out.serialError = String((e && e.message) || e);
             }
-            try {
-                // battery voltage (doc 13020, 0.1 V) and level (doc 13023, 0.1 %) at the inverter
-                const b = await read(4, unit, 13019, 4);
-                out.batteryVoltage = b.readUInt16BE(0) / 10;
-                out.batteryLevel = b.readUInt16BE(6) / 10;
-            } catch (e) {
-                out.batteryError = String((e && e.message) || e);
+            if (det.batteryVoltage !== undefined) {
+                out.batteryVoltage = det.batteryVoltage;
+            }
+            if (det.batteryLevel !== undefined) {
+                out.batteryLevel = det.batteryLevel;
+            }
+            const err = (/** @type {string} */ what) => det.errors.find(x => x.startsWith(what));
+            if (err('battery:')) {
+                out.batteryError = err('battery:');
             }
             if (q.battery2) {
-                try {
-                    // SBH battery at unit 2 (slow bus device): level doc 10744 = protocol 10743
-                    const b2 = await read(4, 2, 10743, 1, 15000);
-                    out.unit2Level = b2.readUInt16BE(0) / 10;
-                } catch (e) {
-                    out.unit2Error = String((e && e.message) || e);
+                if (det.unit2Level !== undefined) {
+                    out.unit2Level = det.unit2Level;
+                } else if (det.battery === 'none') {
+                    out.unit2Error = 'no battery at the inverter';
+                } else {
+                    out.unit2Error = err('unit 2') || 'no answer';
                 }
             }
             out.ms = Date.now() - t0;
@@ -1505,7 +1598,7 @@ class SungrowLocal extends utils.Adapter {
      *
      * @param {import('./lib/registers').Reg} reg Register
      * @param {unknown} value Requested value
-     * @param {'ok'|'mismatch'|'failed'|'unconfirmed'|'readOnly'|'notReleased'|'rejected'|'unchanged'} result Outcome
+     * @param {'ok'|'mismatch'|'failed'|'unconfirmed'|'readOnly'|'notReleased'|'notSupported'|'rejected'|'unchanged'} result Outcome
      * @param {string} [detail] Device value or error
      */
     logWrite(reg, value, result, detail) {
@@ -1584,10 +1677,249 @@ class SungrowLocal extends utils.Adapter {
         this.background(() => this.setState(id, val, true), 'restore value');
     }
 
+    // ------------------------------------------------------------------ device detection (info.device.*)
+
+    /**
+     * Creates info.device.*, loads the detection of the previous run (writing is checked against it until the
+     * device answers) and writes the effective device.
+     */
+    async setupDeviceInfo() {
+        await this.extendObjectAsync('info.device', { type: 'channel', common: { name: DEVICE_CHANNEL }, native: {} });
+        for (const [k, def] of Object.entries(DEVICE_STATES)) {
+            await this.extendObjectAsync(`info.device.${k}`, {
+                type: 'state',
+                common: { read: true, write: false, ...def },
+                native: {},
+            });
+        }
+        try {
+            const s = await this.getStateAsync('info.device.detection');
+            const det = s && typeof s.val === 'string' && s.val ? JSON.parse(s.val) : null;
+            if (det && typeof det === 'object' && typeof det.typeCode === 'number') {
+                // the model table may know the code now: family and model from the current table
+                const t = D.typeInfo(det.typeCode);
+                this.device.detection = { ...det, family: t.family, model: t.model, mppt: t.mppt, typeHex: t.hex };
+            }
+        } catch {
+            this.device.detection = null;
+        }
+        await this.applyDevice(false);
+    }
+
+    /**
+     * Resolves the effective device (detection + settings of the user) and writes info.device.*.
+     *
+     * @param {boolean} fresh Called after a new detection (log the result)
+     */
+    async applyDevice(fresh) {
+        const det = this.device.detection;
+        const res = D.resolve(this.config, det);
+        this.device.resolved = res;
+        const lockText = res.writeLock ? D.reasonText({ reason: res.writeLock, args: res.writeLockArgs }) : '';
+        const mismatchText = res.mismatch.map(m => `${m.what}: detected ${m.detected}, chosen ${m.chosen}`).join('; ');
+        let bmodel = '';
+        if (det && det.batterySoftware) {
+            const bm = batteryModel(det.batterySoftware, det.batteryCapacity);
+            bmodel = bm.model || '';
+        }
+        /** @type {Record<string, any>} */
+        const vals = {
+            typeCode: det && typeof det.typeCode === 'number' ? det.typeCode : null,
+            model: det ? det.model || (det.typeHex ? `unknown ${det.typeHex}` : '') : '',
+            family: res.family,
+            detectedFamily: res.detectedFamily,
+            familySource: res.familySource,
+            mppt: det && det.mppt !== undefined ? det.mppt : null,
+            nominalPower: det && det.nominalPower !== undefined ? det.nominalPower : null,
+            battery: res.battery,
+            batteryModel: bmodel,
+            batteryCapacity: det && det.batteryCapacity !== undefined ? det.batteryCapacity : null,
+            meter: res.meter,
+            wallbox: res.wallbox,
+            emsMode: det && det.emsMode !== undefined ? det.emsMode : null,
+            writeLock: lockText,
+            mismatch: mismatchText,
+            lastDetection: det ? det.at || null : null,
+            detection: det ? JSON.stringify(det) : '',
+        };
+        for (const [k, v] of Object.entries(vals)) {
+            await this.setStateChangedAsync(`info.device.${k}`, v, true);
+        }
+        if (fresh && det) {
+            const battery =
+                res.battery === 'unit2'
+                    ? `Sungrow battery at unit 2${bmodel ? ` (${bmodel})` : ''}`
+                    : res.battery === 'inverter'
+                      ? 'at the inverter'
+                      : res.battery;
+            this.log.info(
+                `Device: ${det.model || 'unknown model'} (type code ${det.typeHex}, family ${D.FAMILY_LABELS[res.detectedFamily] || res.detectedFamily}${det.mppt ? `, ${det.mppt} MPPT` : ''}${det.nominalPower ? `, ${det.nominalPower} kW` : ''}), battery: ${battery}${det.batteryCapacity ? ` ${det.batteryCapacity} kWh` : ''}, smart meter: ${res.meter}, wallbox: ${res.wallbox}`,
+            );
+            if (det.errors && det.errors.length) {
+                this.log.debug(`Device detection: ${det.errors.join('; ')}`);
+            }
+        }
+        if (mismatchText && fresh) {
+            this.log.warn(
+                `Device settings differ from the detection (${mismatchText}) - your choice is used (tab "Overview", section "Device")`,
+            );
+        }
+        const wantsWrite =
+            [...this.regsById.values()].some(r => r.write) ||
+            this.config.batteryControl === true ||
+            this.config.wallboxEms === true;
+        if (lockText && wantsWrite && (fresh || res.familySource !== 'none') && this.device.lastLock !== lockText) {
+            this.device.lastLock = lockText;
+            this.log.warn(`Writing to the device: ${lockText}`);
+        }
+        if (!lockText) {
+            this.device.lastLock = '';
+        }
+    }
+
+    /**
+     * Reads the device type code and the accessories (a few reads over the running connection, once per start;
+     * again on request of the admin). Unit 2 (slow bus device) is only asked when no unit-2 register is read
+     * anyway and nothing is known about it yet.
+     *
+     * @param {string} reason connect | admin | retry
+     * @param {boolean} [force] Detect again although this run detected already (admin)
+     * @returns {Promise<import('./lib/devices').Detection|null>} Detection
+     */
+    async detectDevice(reason, force = false) {
+        if (this.device.running) {
+            return this.device.running;
+        }
+        if (this.device.fresh && !force) {
+            return this.device.detection;
+        }
+        const p = this.poller;
+        if (!p || !p.connected || typeof p.probe !== 'function') {
+            if (force) {
+                throw new Error('not connected to the gateway');
+            }
+            return this.device.detection;
+        }
+        const regs = [...this.regsById.values()];
+        const unit2Read = regs.some(r => r.deviceId === 2 && r.poll);
+        const wallbox = regs.some(r => r.deviceId === 3 && r.poll);
+        const stored = this.device.detection;
+        const read = (
+            /** @type {3|4} */ fc,
+            /** @type {number} */ unit,
+            /** @type {number} */ address,
+            /** @type {number} */ count,
+            timeout = 10000,
+        ) =>
+            p
+                .probe({
+                    regType: fc === 4 ? 'inputRegs' : 'holdingRegs',
+                    deviceId: unit,
+                    address,
+                    count,
+                    timeout,
+                    // unit 2 is a slow bus device (SBH: 5000 ms instruction interval in the WiNet)
+                    pauseAfter: unit === 2 ? Math.max(5000, this.unitPause.get(2) || 0) : this.unitPause.get(unit) || 0,
+                })
+                .then(r => r.buffer);
+        const run = (async () => {
+            try {
+                const probeUnit2 = !unit2Read && (force || !stored);
+                const det = await D.detect(read, { unit2: probeUnit2, wallbox });
+                if (!probeUnit2 && det.battery === 'inverter') {
+                    if (unit2Read && this.device.unit2Seen) {
+                        det.battery = 'unit2';
+                    } else if (!unit2Read && stored && stored.battery === 'unit2') {
+                        // known from an earlier detection
+                        det.battery = 'unit2';
+                        det.batterySoftware = stored.batterySoftware;
+                        det.unit2Level = stored.unit2Level;
+                    }
+                }
+                if (det.battery === 'unit2' && !det.batterySoftware) {
+                    const sw = regs.find(r => r.deviceId === 2 && r.alias === 40721);
+                    const v = sw && this.lastVal.get(`${this.namespace}.${sw.id}`);
+                    if (typeof v === 'string' && v) {
+                        det.batterySoftware = v;
+                    }
+                }
+                this.device.detection = det;
+                this.device.fresh = true;
+                if (this.device.retry) {
+                    this.clearTimeout(this.device.retry);
+                    this.device.retry = null;
+                }
+                await this.applyDevice(true);
+                return det;
+            } catch (e) {
+                const text = (e && /** @type {any} */ (e).message) || String(e);
+                this.log.warn(
+                    `Device detection (${reason}) failed: ${text}${this.device.resolved.writeLock ? ` - ${D.reasonText({ reason: this.device.resolved.writeLock, args: this.device.resolved.writeLockArgs })}` : ''}; next try in 5 min`,
+                );
+                if (!this.device.retry && !this.unloading) {
+                    this.device.retry = this.setTimeout(() => {
+                        this.device.retry = null;
+                        this.background(() => this.detectDevice('retry'), 'device detection');
+                    }, 300000);
+                }
+                if (force) {
+                    throw e;
+                }
+                return this.device.detection;
+            }
+        })();
+        this.device.running = run;
+        try {
+            return await run;
+        } finally {
+            this.device.running = null;
+        }
+    }
+
+    /** First value of unit 2 (Sungrow battery): battery = unit2 in the detection */
+    async onUnit2Seen() {
+        const det = this.device.detection;
+        if (!det || det.battery === 'unit2' || !this.device.fresh) {
+            return;
+        }
+        if (D.FAMILIES[det.family] && D.FAMILIES[det.family].hybrid === false) {
+            return;
+        }
+        det.battery = 'unit2';
+        await this.applyDevice(false);
+    }
+
+    /**
+     * What the battery control may write on this device.
+     *
+     * @param {boolean} automatic Automatic return to normal (time limit, restart)
+     * @returns {{ok: boolean, reason: string, forcedCharge: boolean}} ok, reason text, forced charging available
+     */
+    batteryCapabilities(automatic) {
+        const res = D.resolve(this.config, this.device.detection);
+        if (res.writeLock) {
+            // the automatic return to normal restores what this adapter wrote before - allowed while the device is
+            // not detected yet, never on a device that answers as SG string inverter or a locked family
+            if (automatic && res.writeLock === 'writeUnknown') {
+                return { ok: true, reason: '', forcedCharge: true };
+            }
+            return {
+                ok: false,
+                reason: D.reasonText({ reason: res.writeLock, args: res.writeLockArgs }),
+                forcedCharge: false,
+            };
+        }
+        return { ok: true, reason: '', forcedCharge: res.forcedCharge };
+    }
+
     /** @param {() => void} callback Done */
     onUnload(callback) {
         this.unloading = true;
         this.battery.stop();
+        if (this.device.retry) {
+            this.clearTimeout(this.device.retry);
+            this.device.retry = null;
+        }
         const done = () => {
             try {
                 callback();

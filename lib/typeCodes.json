@@ -1,0 +1,1364 @@
+{
+    "0x0026": {
+        "model": "SG10KTL",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x0027": {
+        "model": "SG30KTL",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x0028": {
+        "model": "SG15KTL",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x0029": {
+        "model": "SG12KTL",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x002A": {
+        "model": "SG20KTL",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x002C": {
+        "model": "SG30KU",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x002D": {
+        "model": "SG36KTL",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x002E": {
+        "model": "SG36KU",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x002F": {
+        "model": "SG40KTL",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x0070": {
+        "model": "SG30KTL-M-V31",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x0072": {
+        "model": "SG34KJ",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x0073": {
+        "model": "LP_P34KSG",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x0074": {
+        "model": "SG36KTL-M",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x010F": {
+        "model": "SG60KTL",
+        "family": "sg-cx-ktl",
+        "mppt": 1,
+        "source": "B2+SunGather"
+    },
+    "0x0116": {
+        "model": "SG50KTL",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x011B": {
+        "model": "SG50KTL-M / SG50KTL-M-20",
+        "family": "sg-cx-ktl",
+        "mppt": 4,
+        "source": "B2+SunGather"
+    },
+    "0x0122": {
+        "model": "SG3K-D",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x0126": {
+        "model": "SG5K-D",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x0131": {
+        "model": "SG60KTL-M",
+        "family": "sg-cx-ktl",
+        "mppt": 4,
+        "source": "B2+SunGather"
+    },
+    "0x0132": {
+        "model": "SG60KU-M",
+        "family": "sg-cx-ktl",
+        "mppt": 4,
+        "source": "B2+SunGather"
+    },
+    "0x0134": {
+        "model": "SG33KTL-M",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2+SunGather"
+    },
+    "0x0135": {
+        "model": "SG40KTL-M",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2+SunGather"
+    },
+    "0x0136": {
+        "model": "SG60KU",
+        "family": "sg-cx-ktl",
+        "mppt": 1,
+        "source": "B2+SunGather"
+    },
+    "0x0137": {
+        "model": "SG49K5J",
+        "family": "sg-cx-ktl",
+        "mppt": 4,
+        "source": "B2+SunGather"
+    },
+    "0x0138": {
+        "model": "SG80KTL / SG80KTL-20",
+        "family": "sg-cx-ktl",
+        "mppt": 1,
+        "source": "B2+SunGather"
+    },
+    "0x0139": {
+        "model": "SG80KTL-M",
+        "family": "sg-cx-ktl",
+        "mppt": 4,
+        "source": "B2+SunGather"
+    },
+    "0x013B": {
+        "model": "SG125HV",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x013C": {
+        "model": "SG12KTL-M",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x013D": {
+        "model": "SG33K3J",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2+SunGather"
+    },
+    "0x013E": {
+        "model": "SG10KTL-M",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x013F": {
+        "model": "SG8KTL-M",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x0141": {
+        "model": "SG30KTL-M",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2+SunGather"
+    },
+    "0x0142": {
+        "model": "SG15KTL-M",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x0143": {
+        "model": "SG20KTL-M",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x0147": {
+        "model": "SG5KTL-MT",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x0148": {
+        "model": "SG6KTL-MT",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x0149": {
+        "model": "SG17KTL-M",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x014C": {
+        "model": "SG111HV",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x0D03": {
+        "model": "SH5K-V13",
+        "family": "sh-k",
+        "source": "SunGather+mkaiser"
+    },
+    "0x0D06": {
+        "model": "SH3K6",
+        "family": "sh-k",
+        "source": "SunGather+mkaiser"
+    },
+    "0x0D07": {
+        "model": "SH4K6",
+        "family": "sh-k",
+        "source": "SunGather+mkaiser"
+    },
+    "0x0D09": {
+        "model": "SH5K-20",
+        "family": "sh-k",
+        "source": "SunGather+mkaiser"
+    },
+    "0x0D0A": {
+        "model": "SH3K6-30",
+        "family": "sh-k",
+        "source": "SunGather+mkaiser"
+    },
+    "0x0D0B": {
+        "model": "SH4K6-30",
+        "family": "sh-k",
+        "source": "SunGather+mkaiser"
+    },
+    "0x0D0C": {
+        "model": "SH5K-30",
+        "family": "sh-k",
+        "source": "SunGather+mkaiser"
+    },
+    "0x0D0D": {
+        "model": "SH3.6RS",
+        "family": "sh-rs",
+        "mppt": 2,
+        "source": "B1+SunGather+mkaiser"
+    },
+    "0x0D0E": {
+        "model": "SH4.6RS",
+        "family": "sh-rs",
+        "source": "SunGather"
+    },
+    "0x0D0F": {
+        "model": "SH5.0RS",
+        "family": "sh-rs",
+        "mppt": 2,
+        "source": "B1+SunGather+mkaiser"
+    },
+    "0x0D10": {
+        "model": "SH6.0RS",
+        "family": "sh-rs",
+        "mppt": 2,
+        "source": "B1+SunGather+mkaiser"
+    },
+    "0x0D17": {
+        "model": "SH3.0RS",
+        "family": "sh-rs",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0D18": {
+        "model": "SH4.0RS",
+        "family": "sh-rs",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0D1A": {
+        "model": "SH8.0RS",
+        "family": "sh-rs",
+        "mppt": 4,
+        "source": "B1+mkaiser"
+    },
+    "0x0D1B": {
+        "model": "SH10RS",
+        "family": "sh-rs",
+        "mppt": 4,
+        "source": "B1+mkaiser"
+    },
+    "0x0D27": {
+        "model": "MG5RL",
+        "family": "mg-rl",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0D28": {
+        "model": "MG6RL",
+        "family": "mg-rl",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0D29": {
+        "model": "MG8RL",
+        "family": "mg-rl",
+        "mppt": 3,
+        "source": "B1"
+    },
+    "0x0D2A": {
+        "model": "MG10RL",
+        "family": "mg-rl",
+        "mppt": 3,
+        "source": "B1"
+    },
+    "0x0E00": {
+        "model": "SH5.0RT",
+        "family": "sh-rt",
+        "mppt": 2,
+        "source": "B1+SunGather+mkaiser"
+    },
+    "0x0E01": {
+        "model": "SH6.0RT",
+        "family": "sh-rt",
+        "mppt": 2,
+        "source": "B1+SunGather+mkaiser"
+    },
+    "0x0E02": {
+        "model": "SH8.0RT",
+        "family": "sh-rt",
+        "mppt": 2,
+        "source": "B1+SunGather+mkaiser"
+    },
+    "0x0E03": {
+        "model": "SH10RT",
+        "family": "sh-rt",
+        "mppt": 2,
+        "source": "B1+SunGather+mkaiser"
+    },
+    "0x0E08": {
+        "model": "SH5.0RT-V122",
+        "family": "sh-rt",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0E09": {
+        "model": "SH6.0RT-V122",
+        "family": "sh-rt",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0E0A": {
+        "model": "SH8.0RT-V122",
+        "family": "sh-rt",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0E0B": {
+        "model": "SH10RT-V122",
+        "family": "sh-rt",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0E0C": {
+        "model": "SH5.0RT-V112",
+        "family": "sh-rt",
+        "mppt": 2,
+        "source": "B1+SunGather+mkaiser"
+    },
+    "0x0E0D": {
+        "model": "SH6.0RT-V112",
+        "family": "sh-rt",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0E0E": {
+        "model": "SH8.0RT-V112",
+        "family": "sh-rt",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0E0F": {
+        "model": "SH10RT-V112",
+        "family": "sh-rt",
+        "mppt": 2,
+        "source": "B1+SunGather+mkaiser"
+    },
+    "0x0E10": {
+        "model": "SH5.0RT-20",
+        "family": "sh-rt",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0E11": {
+        "model": "SH6.0RT-20",
+        "family": "sh-rt",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0E12": {
+        "model": "SH8.0RT-20",
+        "family": "sh-rt",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0E13": {
+        "model": "SH10RT-20",
+        "family": "sh-rt",
+        "mppt": 2,
+        "source": "B1+SunGather+mkaiser"
+    },
+    "0x0E20": {
+        "model": "SH5T",
+        "family": "sh-t",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0E21": {
+        "model": "SH6T",
+        "family": "sh-t",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0E22": {
+        "model": "SH8T",
+        "family": "sh-t",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0E23": {
+        "model": "SH10T",
+        "family": "sh-t",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0E24": {
+        "model": "SH12T",
+        "family": "sh-t",
+        "mppt": 2,
+        "source": "B1+mkaiser"
+    },
+    "0x0E25": {
+        "model": "SH15T",
+        "family": "sh-t",
+        "mppt": 3,
+        "source": "B1+mkaiser"
+    },
+    "0x0E26": {
+        "model": "SH20T",
+        "family": "sh-t",
+        "mppt": 3,
+        "source": "B1+mkaiser"
+    },
+    "0x0E28": {
+        "model": "SH25T",
+        "family": "sh-t",
+        "mppt": 3,
+        "source": "B1+mkaiser"
+    },
+    "0x2403": {
+        "model": "SG8K-D",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x2430": {
+        "model": "SG5.0RT-20 / SG5.0RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x2431": {
+        "model": "SG6.0RT-20 / SG6.0RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x2432": {
+        "model": "SG8.0RT-20 / SG8.0RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x2433": {
+        "model": "SG10RT-20 / SG10RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x2434": {
+        "model": "SG12RT-20 / SG12RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x2435": {
+        "model": "SG15RT-20 / SG15RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x2436": {
+        "model": "SG17RT-20 / SG17RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x2437": {
+        "model": "SG20RT-20 / SG20RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x2438": {
+        "model": "SG22RT-20 / SG22RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2439": {
+        "model": "SG25RT-20 / SG25RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x243A": {
+        "model": "SG11RT-20",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x243B": {
+        "model": "SG23RT-20 / SG23RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x243C": {
+        "model": "SG7.0RT-20 / SG7.0RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x243D": {
+        "model": "SG3.0RT-20 / SG3.0RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x243E": {
+        "model": "SG4.0RT-20 / SG4.0RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x2440": {
+        "model": "SG5.0RT-P2",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2441": {
+        "model": "SG6.0RT-P2",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2442": {
+        "model": "SG8.0RT-P2",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2443": {
+        "model": "SG10RT-P2",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2444": {
+        "model": "SG12RT-P2",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2445": {
+        "model": "SG15RT-P2",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2446": {
+        "model": "SG17RT-P2",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2447": {
+        "model": "SG20RT-P2",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2449": {
+        "model": "SG25RT-P2",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x244B": {
+        "model": "SG23RT-P2",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x244C": {
+        "model": "SG7.0RT-P2",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x244D": {
+        "model": "SG3.0RT-P2",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x244E": {
+        "model": "SG4.0RT-P2",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2473": {
+        "model": "SG10T-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2474": {
+        "model": "SG12T-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2475": {
+        "model": "SG15T-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2476": {
+        "model": "SG17T-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2477": {
+        "model": "SG20T-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2479": {
+        "model": "SG25T-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x247B": {
+        "model": "SG23T-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x247C": {
+        "model": "SG30T-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x247D": {
+        "model": "SG5.0RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x247E": {
+        "model": "SG6.0RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x247F": {
+        "model": "SG8.0RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2480": {
+        "model": "SG10RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2481": {
+        "model": "SG12RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2482": {
+        "model": "SG15RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2483": {
+        "model": "SG17RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2484": {
+        "model": "SG20RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2485": {
+        "model": "SG25RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2486": {
+        "model": "SG23RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2487": {
+        "model": "SG7.0RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2488": {
+        "model": "SG3.0RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2489": {
+        "model": "SG4.0RT",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2497": {
+        "model": "SG20T-P2-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2498": {
+        "model": "SG23T-P2-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2499": {
+        "model": "SG25T-P2-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x249A": {
+        "model": "SG30T-P2-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x249B": {
+        "model": "SG33T-P2-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x249C": {
+        "model": "SG36CX-P3-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 4,
+        "source": "B2"
+    },
+    "0x249D": {
+        "model": "SG40CX-P3-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 4,
+        "source": "B2"
+    },
+    "0x249E": {
+        "model": "SG50CX-P3-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 4,
+        "source": "B2"
+    },
+    "0x2600": {
+        "model": "SG2.0RS-S",
+        "family": "sg-rs-rt",
+        "mppt": 1,
+        "source": "B2"
+    },
+    "0x2601": {
+        "model": "SG2.5RS-S",
+        "family": "sg-rs-rt",
+        "mppt": 1,
+        "source": "B2"
+    },
+    "0x2602": {
+        "model": "SG3.0RS-S",
+        "family": "sg-rs-rt",
+        "mppt": 1,
+        "source": "B2"
+    },
+    "0x2603": {
+        "model": "SG3.0RS",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x2604": {
+        "model": "SG3.6RS",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x2605": {
+        "model": "SG4.0RS",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x2606": {
+        "model": "SG5.0RS",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x2607": {
+        "model": "SG6.0RS-CN / SG6.0RS",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x2608": {
+        "model": "SG8.0RS-CN / SG8.0RS",
+        "family": "sg-rs-rt",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2609": {
+        "model": "SG10RS-CN / SG10RS",
+        "family": "sg-rs-rt",
+        "mppt": 3,
+        "source": "B2+SunGather"
+    },
+    "0x260D": {
+        "model": "SG5.5RS-JP",
+        "family": "sg-rs-rt",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x260E": {
+        "model": "SG9.0RS",
+        "family": "sg-rs-rt",
+        "mppt": 3,
+        "source": "B2+SunGather"
+    },
+    "0x260F": {
+        "model": "SG5.0RS-ADA",
+        "family": "sg-rs-rt",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2611": {
+        "model": "SG8.0RS-L",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2612": {
+        "model": "SG3.0RS-L",
+        "family": "sg-rs-rt",
+        "mppt": 1,
+        "source": "B2"
+    },
+    "0x2613": {
+        "model": "SG4.0RS-L",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2614": {
+        "model": "SG5.0RS-L",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2615": {
+        "model": "SG6.0RS-L",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2616": {
+        "model": "SG9.0RS-L",
+        "family": "sg-rs-rt",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2617": {
+        "model": "SG10RS-L",
+        "family": "sg-rs-rt",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2618": {
+        "model": "SG3.3RS-L",
+        "family": "sg-rs-rt",
+        "mppt": 1,
+        "source": "B2"
+    },
+    "0x2619": {
+        "model": "SG4.6RS-L",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x261A": {
+        "model": "SG7.5RS-L",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2622": {
+        "model": "SG3.0RS-L2",
+        "family": "sg-rs-rt",
+        "mppt": 1,
+        "source": "B2"
+    },
+    "0x2623": {
+        "model": "SG4.0RS-L2",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2624": {
+        "model": "SG5.0RS-L2",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2625": {
+        "model": "SG6.0RS-L2",
+        "family": "sg-rs-rt",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2626": {
+        "model": "SG7.5RS-L2",
+        "family": "sg-rs-rt",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2627": {
+        "model": "SG8.0RS-L2",
+        "family": "sg-rs-rt",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2628": {
+        "model": "SG10RS-L2",
+        "family": "sg-rs-rt",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2629": {
+        "model": "SG3.0RS-L2-IN",
+        "family": "sg-rs-rt",
+        "mppt": 1,
+        "source": "B2"
+    },
+    "0x262A": {
+        "model": "SG3.3RS-L2-IN",
+        "family": "sg-rs-rt",
+        "mppt": 1,
+        "source": "B2"
+    },
+    "0x262C": {
+        "model": "SG3.0RS-L2-S",
+        "family": "sg-rs-rt",
+        "mppt": 1,
+        "source": "B2"
+    },
+    "0x262D": {
+        "model": "SG3.3RS-L2-S",
+        "family": "sg-rs-rt",
+        "mppt": 1,
+        "source": "B2"
+    },
+    "0x262E": {
+        "model": "SG4.0RS-L2-S",
+        "family": "sg-rs-rt",
+        "mppt": 1,
+        "source": "B2"
+    },
+    "0x2C00": {
+        "model": "SG33CX",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2+SunGather"
+    },
+    "0x2C01": {
+        "model": "SG40CX",
+        "family": "sg-cx-ktl",
+        "mppt": 4,
+        "source": "B2+SunGather"
+    },
+    "0x2C02": {
+        "model": "SG50CX",
+        "family": "sg-cx-ktl",
+        "mppt": 5,
+        "source": "B2+SunGather"
+    },
+    "0x2C03": {
+        "model": "SG125HV-20",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x2C05": {
+        "model": "SG100CX",
+        "family": "sg-cx-ktl",
+        "mppt": 9,
+        "source": "B2"
+    },
+    "0x2C06": {
+        "model": "SG110CX",
+        "family": "sg-cx-ktl",
+        "mppt": 9,
+        "source": "B2+SunGather"
+    },
+    "0x2C08": {
+        "model": "SG136TX",
+        "family": "sg-cx-ktl",
+        "mppt": 12,
+        "source": "B2"
+    },
+    "0x2C0A": {
+        "model": "SG36CX-US",
+        "family": "sg-cx-ktl",
+        "mppt": 4,
+        "source": "B2+SunGather"
+    },
+    "0x2C0B": {
+        "model": "SG60CX-US",
+        "family": "sg-cx-ktl",
+        "mppt": 6,
+        "source": "B2+SunGather"
+    },
+    "0x2C0C": {
+        "model": "SG250HX",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x2C0F": {
+        "model": "SG10KTL-MT",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2+SunGather"
+    },
+    "0x2C10": {
+        "model": "SG30CX",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2+SunGather"
+    },
+    "0x2C11": {
+        "model": "SG250HX-US",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x2C12": {
+        "model": "SG100CX-JP / SG100CX",
+        "family": "sg-cx-ktl",
+        "mppt": 12,
+        "source": "B2+SunGather"
+    },
+    "0x2C13": {
+        "model": "SG250HX-IN",
+        "family": "sg-cx-ktl",
+        "source": "SunGather"
+    },
+    "0x2C15": {
+        "model": "SG25CX-SA",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2+SunGather"
+    },
+    "0x2C21": {
+        "model": "SG49.5CX-JP",
+        "family": "sg-cx-ktl",
+        "mppt": 6,
+        "source": "B2"
+    },
+    "0x2C22": {
+        "model": "SG75CX",
+        "family": "sg-cx-ktl",
+        "mppt": 9,
+        "source": "B2+SunGather"
+    },
+    "0x2C23": {
+        "model": "SG30CX-P2-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2C24": {
+        "model": "SG40CX-P2-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2C2C": {
+        "model": "SG110CX-P2-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 9,
+        "source": "B2"
+    },
+    "0x2C2D": {
+        "model": "SG125CX-P2",
+        "family": "sg-cx-ktl",
+        "mppt": 12,
+        "source": "B2"
+    },
+    "0x2C2F": {
+        "model": "SG33CX-P2-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2C30": {
+        "model": "SG36CX-P2-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2C31": {
+        "model": "SG50CX-P2-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 4,
+        "source": "B2"
+    },
+    "0x2C32": {
+        "model": "SG50CX-P2",
+        "family": "sg-cx-ktl",
+        "mppt": 4,
+        "source": "B2"
+    },
+    "0x2C33": {
+        "model": "SG25CX-P2",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2C34": {
+        "model": "SG30CX-P2",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2C35": {
+        "model": "SG33CX-P2",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2C36": {
+        "model": "SG36CX-P2",
+        "family": "sg-cx-ktl",
+        "mppt": 4,
+        "source": "B2"
+    },
+    "0x2C37": {
+        "model": "SG40CX-P2",
+        "family": "sg-cx-ktl",
+        "mppt": 4,
+        "source": "B2"
+    },
+    "0x2C3F": {
+        "model": "SG75CX-P2",
+        "family": "sg-cx-ktl",
+        "mppt": 8,
+        "source": "B2"
+    },
+    "0x2C40": {
+        "model": "SG110CX-P2",
+        "family": "sg-cx-ktl",
+        "mppt": 12,
+        "source": "B2"
+    },
+    "0x2C4A": {
+        "model": "SG36CX-P2H-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2C4B": {
+        "model": "SG40CX-P2H-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2C4C": {
+        "model": "SG50CX-P2H-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 4,
+        "source": "B2"
+    },
+    "0x2C4D": {
+        "model": "SG110CX-P2H-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 9,
+        "source": "B2"
+    },
+    "0x2C53": {
+        "model": "SG15CX-P2-LV",
+        "family": "sg-cx-ktl",
+        "mppt": 2,
+        "source": "B2"
+    },
+    "0x2C54": {
+        "model": "SG20CX-P2-LV",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2C55": {
+        "model": "SG25CX-P2-LV",
+        "family": "sg-cx-ktl",
+        "mppt": 3,
+        "source": "B2"
+    },
+    "0x2C57": {
+        "model": "SG150CX",
+        "family": "sg-cx-ktl",
+        "mppt": 7,
+        "source": "B2"
+    },
+    "0x2C58": {
+        "model": "SG150CX-CN-V12",
+        "family": "sg-cx-ktl",
+        "mppt": 7,
+        "source": "B2"
+    },
+    "0x2C59": {
+        "model": "SG150CX-CN-V11",
+        "family": "sg-cx-ktl",
+        "mppt": 7,
+        "source": "B2"
+    },
+    "0x2C60": {
+        "model": "SG50CX-P2-JP",
+        "family": "sg-cx-ktl",
+        "mppt": 4,
+        "source": "B2"
+    },
+    "0x2C72": {
+        "model": "SG40TX",
+        "family": "sg-cx-ktl",
+        "mppt": 6,
+        "source": "B2"
+    },
+    "0x2C73": {
+        "model": "SG50TX",
+        "family": "sg-cx-ktl",
+        "mppt": 6,
+        "source": "B2"
+    },
+    "0x2C74": {
+        "model": "SG60TX",
+        "family": "sg-cx-ktl",
+        "mppt": 6,
+        "source": "B2"
+    },
+    "0x2C75": {
+        "model": "SG75CX-LV",
+        "family": "sg-cx-ktl",
+        "mppt": 7,
+        "source": "B2"
+    },
+    "0x2C7C": {
+        "model": "SG125CX-P3",
+        "family": "sg-cx-ktl",
+        "mppt": 10,
+        "source": "B2"
+    },
+    "0x2C7D": {
+        "model": "SG110CX-P3-CN-A",
+        "family": "sg-cx-ktl",
+        "mppt": 8,
+        "source": "B2"
+    },
+    "0x2C7E": {
+        "model": "SG110CX-P3-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 8,
+        "source": "B2"
+    },
+    "0x2C7F": {
+        "model": "SG100CX-P2",
+        "family": "sg-cx-ktl",
+        "mppt": 12,
+        "source": "B2"
+    },
+    "0x2C80": {
+        "model": "SG50CX-P2-LV",
+        "family": "sg-cx-ktl",
+        "mppt": 8,
+        "source": "B2"
+    },
+    "0x2C82": {
+        "model": "SG100CX-P2-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 9,
+        "source": "B2"
+    },
+    "0x2C85": {
+        "model": "SG100CX-P3-CN-A",
+        "family": "sg-cx-ktl",
+        "mppt": 8,
+        "source": "B2"
+    },
+    "0x2C86": {
+        "model": "SG100CX-P3-CN",
+        "family": "sg-cx-ktl",
+        "mppt": 8,
+        "source": "B2"
+    },
+    "0x2C89": {
+        "model": "SG80CX-P3",
+        "family": "sg-cx-ktl",
+        "mppt": 10,
+        "source": "B2"
+    },
+    "0x2C8A": {
+        "model": "SG110CX-P3",
+        "family": "sg-cx-ktl",
+        "mppt": 10,
+        "source": "B2"
+    }
+}

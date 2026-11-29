@@ -76,7 +76,7 @@ describe('wallbox (template v8)', () => {
             [{ wallboxEms: true }, 1],
         ]) {
             const a = createAdapter();
-            a.config = { ...cfg };
+            a.config = { deviceFamily: 'sh-t', ...cfg };
             const id = `${NS}.${reg.id}`;
             a.regsById.set(id, reg);
             const sent = [];

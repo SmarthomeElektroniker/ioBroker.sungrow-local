@@ -26,7 +26,7 @@ function maxSoc() {
  */
 async function setup(config = {}) {
     const a = createAdapter();
-    a.config = { ...config };
+    a.config = { deviceFamily: 'sh-t', ...config };
     const reg = maxSoc();
     const id = `${NS}.${reg.id}`;
     a.regsById.set(id, reg);

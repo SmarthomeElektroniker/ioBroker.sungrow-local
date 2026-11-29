@@ -41,7 +41,7 @@ function fakePoller(failAliases = []) {
  */
 async function setup(config, fail) {
     const a = createAdapter();
-    a.config = { readOnly: false, ...config };
+    a.config = { readOnly: false, deviceFamily: 'sh-t', ...config };
     const p = fakePoller(fail);
     a.poller = p;
     a.wirePoller(p, false);
@@ -258,7 +258,7 @@ describe('battery control: against the simulated WiNet-S2', function () {
             log,
         });
         const a = createAdapter();
-        a.config = { batteryControl: true, batteryMinPause: 0 };
+        a.config = { batteryControl: true, batteryMinPause: 0, deviceFamily: 'sh-t' };
         a.poller = p;
         a.wirePoller(p, false);
         await a.setupBatteryControl();
