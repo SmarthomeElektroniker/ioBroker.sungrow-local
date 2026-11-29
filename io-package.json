@@ -109,30 +109,30 @@
             }
         },
         "titleLang": {
-            "en": "Sungrow local (WiNet-S2)",
-            "de": "Sungrow lokal (WiNet-S2)",
-            "ru": "Sungrow локально (WiNet-S2)",
-            "pt": "Sungrow local (WiNet-S2)",
-            "nl": "Sungrow lokaal (WiNet-S2)",
-            "fr": "Sungrow local (WiNet-S2)",
-            "it": "Sungrow locale (WiNet-S2)",
-            "es": "Sungrow local (WiNet-S2)",
-            "pl": "Sungrow lokalnie (WiNet-S2)",
-            "uk": "Sungrow локально (WiNet-S2)",
-            "zh-cn": "Sungrow 本地 (WiNet-S2)"
+            "en": "Sungrow local",
+            "de": "Sungrow lokal",
+            "ru": "Sungrow локально",
+            "pt": "Sungrow local",
+            "nl": "Sungrow lokaal",
+            "fr": "Sungrow local",
+            "it": "Sungrow locale",
+            "es": "Sungrow local",
+            "pl": "Sungrow lokalnie",
+            "uk": "Sungrow локально",
+            "zh-cn": "Sungrow 本地"
         },
         "desc": {
-            "en": "Sungrow hybrid inverter and battery via WiNet-S2 Modbus TCP - one connection, own poll interval per register group",
-            "de": "Sungrow-Hybridwechselrichter und Akku über WiNet-S2 Modbus TCP – eine Verbindung, eigener Takt je Registergruppe",
-            "ru": "Гибридный инвертор Sungrow и аккумулятор через WiNet-S2 Modbus TCP – одно соединение, свой интервал опроса для каждой группы регистров",
-            "pt": "Inversor híbrido Sungrow e bateria via WiNet-S2 Modbus TCP – uma ligação, intervalo de consulta próprio por grupo de registos",
-            "nl": "Sungrow hybride omvormer en accu via WiNet-S2 Modbus TCP – één verbinding, eigen pollinterval per registergroep",
-            "fr": "Onduleur hybride Sungrow et batterie via WiNet-S2 Modbus TCP – une seule connexion, intervalle propre par groupe de registres",
-            "it": "Inverter ibrido Sungrow e batteria tramite WiNet-S2 Modbus TCP – una connessione, intervallo proprio per ogni gruppo di registri",
-            "es": "Inversor híbrido Sungrow y batería mediante WiNet-S2 Modbus TCP – una conexión, intervalo propio por grupo de registros",
-            "pl": "Falownik hybrydowy Sungrow i akumulator przez WiNet-S2 Modbus TCP – jedno połączenie, własny interwał dla każdej grupy rejestrów",
-            "uk": "Гібридний інвертор Sungrow і акумулятор через WiNet-S2 Modbus TCP – одне зʼєднання, власний інтервал опитування для кожної групи регістрів",
-            "zh-cn": "通过 WiNet-S2 Modbus TCP 连接阳光电源混合逆变器和电池——单一连接，每个寄存器组独立轮询间隔"
+            "en": "Sungrow inverters locally via Modbus TCP - own poll interval per register group",
+            "de": "Sungrow-Wechselrichter lokal über Modbus TCP – eigener Abfragetakt je Registergruppe",
+            "ru": "Инверторы Sungrow локально через Modbus TCP – собственный интервал опроса для каждой группы регистров",
+            "pt": "Inversores Sungrow localmente via Modbus TCP – intervalo de consulta próprio por grupo de registos",
+            "nl": "Sungrow-omvormers lokaal via Modbus TCP – eigen pollinterval per registergroep",
+            "fr": "Onduleurs Sungrow en local via Modbus TCP – intervalle d'interrogation propre à chaque groupe de registres",
+            "it": "Inverter Sungrow in locale tramite Modbus TCP – intervallo di interrogazione proprio per ogni gruppo di registri",
+            "es": "Inversores Sungrow en local mediante Modbus TCP – intervalo de consulta propio por grupo de registros",
+            "pl": "Falowniki Sungrow lokalnie przez Modbus TCP – własny interwał odpytywania dla każdej grupy rejestrów",
+            "uk": "Інвертори Sungrow локально через Modbus TCP – власний інтервал опитування для кожної групи регістрів",
+            "zh-cn": "通过 Modbus TCP 本地连接 Sungrow 逆变器 – 每个寄存器组可单独设置轮询间隔"
         },
         "authors": [
             "Immanuel <github@freitag.online>"

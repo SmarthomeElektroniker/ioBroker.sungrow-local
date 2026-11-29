@@ -1,7 +1,7 @@
 {
   "name": "iobroker.sungrow-local",
   "version": "0.6.1",
-  "description": "Sungrow hybrid inverter and battery via WiNet-S2 Modbus TCP - one connection, own poll interval per register group.",
+  "description": "Sungrow inverters locally via Modbus TCP - own poll interval per register group.",
   "author": {
     "name": "Immanuel",
     "email": "github@freitag.online"
