@@ -22,6 +22,7 @@ tests.integration(path.join(__dirname, '..'), {
                 fake.set(1, 'input', 13002, [12345 & 0xffff, 12345 >>> 16]); // 43003 Total PV Generation 1234.5 kWh
                 fake.set(2, 'input', 10743, [970]); // 40744 Battery level 97 %
                 fake.set(1, 'holding', 33030, [1000]); // 73031 Max SOC 100 %
+                fake.set(1, 'input', 4999, [0x0e26]); // 35000 device type code SH20T (0.7.0: writing needs a hybrid)
             });
             after(async () => {
                 await fake.close();
@@ -140,6 +141,10 @@ tests.integration(path.join(__dirname, '..'), {
                 assert.ok(
                     (await harness.states.getStateAsync(`${ns}.info.groups.battery.lastError`)).val.includes('10740'),
                 );
+
+                // 0.7.0: the device is detected after the connect (type code 0x0E26 = SH20T, family SH-T)
+                await waitFor('info.device.family', v => v === 'sh-t', 30000);
+                assert.strictEqual((await harness.states.getStateAsync(`${ns}.info.device.model`)).val, 'SH20T');
 
                 // write with confirmation: ack only after the read-back
                 await harness.states.setStateAsync(`${ns}.holdingRegisters.1.73031_Max_SOC`, { val: 95, ack: false });
@@ -416,6 +421,8 @@ tests.integration(path.join(__dirname, '..'), {
                     port: fake.port,
                     readOnly: false,
                     writeCheck: 'reject',
+                    // 0.7.0: the simulated device has no type code - the family is chosen by hand (overrules)
+                    deviceFamily: 'sh-t',
                     requestGap: 20,
                     writeTimeout: 1500,
                     templateVersion: 99,
