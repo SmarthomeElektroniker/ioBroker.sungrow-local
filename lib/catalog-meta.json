@@ -1,5 +1,5 @@
 {
- "version": 8,
+ "version": 10,
  "registers": {
   "holdingRegs:1:45000": {
    "doc": 5000,
@@ -4852,6 +4852,38 @@
     "Own energy use total (PV & battery)"
    ]
   },
+  "inputRegs:1:35006": {
+   "doc": 5006,
+   "theme": "inverter",
+   "profile": "erweitert",
+   "name": {
+    "en": "SG total running time",
+    "de": "SG Gesamtlaufzeit",
+    "ru": "SG общее время работы",
+    "pt": "SG tempo de funcionamento total",
+    "nl": "SG totale bedrijfstijd",
+    "fr": "SG durée de fonctionnement totale",
+    "it": "SG tempo di funzionamento totale",
+    "es": "SG tiempo de funcionamiento total",
+    "pl": "SG całkowity czas pracy",
+    "uk": "SG загальний час роботи",
+    "zh-cn": "SG 总运行时间"
+   },
+   "desc": {
+    "en": "Total running time of the SG string inverter in grid operation.",
+    "de": "Gesamtlaufzeit des SG-Strangwechselrichters im Netzbetrieb.",
+    "ru": "Общее время работы струнного инвертора SG в сетевом режиме.",
+    "pt": "Tempo de funcionamento total do inversor de string SG em operação na rede.",
+    "nl": "Totale bedrijfstijd van de SG-stringomvormer in netbedrijf.",
+    "fr": "Durée de fonctionnement totale de l’onduleur string SG en fonctionnement réseau.",
+    "it": "Tempo di funzionamento totale dell’inverter di stringa SG in funzionamento in rete.",
+    "es": "Tiempo de funcionamiento total del inversor de cadena SG en operación de red.",
+    "pl": "Całkowity czas pracy falownika łańcuchowego SG w trybie sieciowym.",
+    "uk": "Загальний час роботи струнного інвертора SG у мережевому режимі.",
+    "zh-cn": "SG 组串式逆变器并网运行的总运行时间。"
+   },
+   "descDefault": "Total running time of the SG string inverter in grid operation"
+  },
   "inputRegs:1:35008": {
    "doc": 5008,
    "theme": "inverter",
@@ -5358,6 +5390,70 @@
    ],
    "pair": "inputRegs:1:35242"
   },
+  "inputRegs:1:35081": {
+   "doc": 5081,
+   "theme": "inverter",
+   "profile": "erweitert",
+   "name": {
+    "en": "SG work state 2",
+    "de": "SG Arbeitszustand 2",
+    "ru": "SG рабочее состояние 2",
+    "pt": "SG estado de funcionamento 2",
+    "nl": "SG werkingstoestand 2",
+    "fr": "SG état de fonctionnement 2",
+    "it": "SG stato di funzionamento 2",
+    "es": "SG estado de funcionamiento 2",
+    "pl": "SG stan pracy 2",
+    "uk": "SG робочий стан 2",
+    "zh-cn": "SG 设备工作状态 2"
+   },
+   "desc": {
+    "en": "Detailed work/running state of the SG string inverter (bit-coded 32-bit word; see the SG protocol).",
+    "de": "Ausführlicher Arbeits-/Betriebszustand des SG-Strangwechselrichters (bitcodiertes 32-Bit-Wort; siehe SG-Protokoll).",
+    "ru": "Подробное рабочее состояние струнного инвертора SG (32-битное слово с битовым кодированием; см. протокол SG).",
+    "pt": "Estado de funcionamento detalhado do inversor de string SG (palavra de 32 bits codificada em bits; ver protocolo SG).",
+    "nl": "Gedetailleerde werkingstoestand van de SG-stringomvormer (bitgecodeerd 32-bitswoord; zie SG-protocol).",
+    "fr": "État de fonctionnement détaillé de l’onduleur string SG (mot de 32 bits codé en bits ; voir protocole SG).",
+    "it": "Stato di funzionamento dettagliato dell’inverter di stringa SG (parola a 32 bit codificata a bit; vedi protocollo SG).",
+    "es": "Estado de funcionamiento detallado del inversor de cadena SG (palabra de 32 bits codificada por bits; ver protocolo SG).",
+    "pl": "Szczegółowy stan pracy falownika łańcuchowego SG (32-bitowe słowo kodowane bitowo; patrz protokół SG).",
+    "uk": "Докладний робочий стан струнного інвертора SG (32-бітне слово з бітовим кодуванням; див. протокол SG).",
+    "zh-cn": "SG 组串式逆变器的详细工作/运行状态（按位编码的 32 位字；见 SG 协议）。"
+   },
+   "descDefault": "Detailed work/running state of the SG string inverter (bit-coded 32-bit word; see the SG protocol)"
+  },
+  "inputRegs:1:35113": {
+   "doc": 5113,
+   "theme": "inverter",
+   "profile": "erweitert",
+   "name": {
+    "en": "SG daily running time",
+    "de": "SG tägliche Betriebszeit",
+    "ru": "SG ежедневное время работы",
+    "pt": "SG tempo de funcionamento diário",
+    "nl": "SG dagelijkse bedrijfstijd",
+    "fr": "SG durée de fonctionnement quotidienne",
+    "it": "SG tempo di funzionamento giornaliero",
+    "es": "SG tiempo de funcionamiento diario",
+    "pl": "SG dzienny czas pracy",
+    "uk": "SG щоденний час роботи",
+    "zh-cn": "SG 当日运行时间"
+   },
+   "desc": {
+    "en": "Running time of the SG string inverter on the current day.",
+    "de": "Betriebszeit des SG-Strangwechselrichters am aktuellen Tag.",
+    "ru": "Время работы струнного инвертора SG за текущий день.",
+    "pt": "Tempo de funcionamento do inversor de string SG no dia atual.",
+    "nl": "Bedrijfstijd van de SG-stringomvormer op de huidige dag.",
+    "fr": "Durée de fonctionnement de l’onduleur string SG pour la journée en cours.",
+    "it": "Tempo di funzionamento dell’inverter di stringa SG nel giorno corrente.",
+    "es": "Tiempo de funcionamiento del inversor de cadena SG en el día actual.",
+    "pl": "Czas pracy falownika łańcuchowego SG w bieżącym dniu.",
+    "uk": "Час роботи струнного інвертора SG за поточний день.",
+    "zh-cn": "SG 组串式逆变器当日的运行时间。"
+   },
+   "descDefault": "Running time of the SG string inverter on the current day"
+  },
   "inputRegs:1:35115": {
    "doc": 5115,
    "theme": "pv",
@@ -5427,6 +5523,38 @@
    "tested": {
     "SH20T": "ok"
    }
+  },
+  "inputRegs:1:35147": {
+   "doc": 5147,
+   "theme": "inverter",
+   "profile": "erweitert",
+   "name": {
+    "en": "SG bus voltage",
+    "de": "SG Zwischenkreisspannung",
+    "ru": "SG напряжение шины постоянного тока",
+    "pt": "SG tensão do barramento CC",
+    "nl": "SG tussenkringspanning",
+    "fr": "SG tension du bus CC",
+    "it": "SG tensione del bus CC",
+    "es": "SG tensión del bus CC",
+    "pl": "SG napięcie szyny DC",
+    "uk": "SG напруга шини постійного струму",
+    "zh-cn": "SG 直流母线电压"
+   },
+   "desc": {
+    "en": "DC bus (intermediate circuit) voltage of the SG string inverter.",
+    "de": "Zwischenkreisspannung (DC-Bus) des SG-Strangwechselrichters.",
+    "ru": "Напряжение шины постоянного тока (промежуточного контура) струнного инвертора SG.",
+    "pt": "Tensão do barramento CC (circuito intermédio) do inversor de string SG.",
+    "nl": "Spanning van de DC-bus (tussenkring) van de SG-stringomvormer.",
+    "fr": "Tension du bus CC (circuit intermédiaire) de l’onduleur string SG.",
+    "it": "Tensione del bus CC (circuito intermedio) dell’inverter di stringa SG.",
+    "es": "Tensión del bus CC (circuito intermedio) del inversor de cadena SG.",
+    "pl": "Napięcie szyny DC (obwodu pośredniego) falownika łańcuchowego SG.",
+    "uk": "Напруга шини постійного струму (проміжної ланки) струнного інвертора SG.",
+    "zh-cn": "SG 组串式逆变器的直流母线（中间电路）电压。"
+   },
+   "descDefault": "DC bus (intermediate circuit) voltage of the SG string inverter"
   },
   "inputRegs:1:35214": {
    "doc": 5214,

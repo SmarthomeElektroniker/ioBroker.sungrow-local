@@ -1,8 +1,21 @@
 {
     "common": {
         "name": "sungrow-local",
-        "version": "0.7.0",
+        "version": "0.7.1",
         "news": {
+            "0.7.1": {
+                "en": "SG string inverters: four more read-only registers from a field report (SG8.0RT) - total running time, daily running time, work state 2 and DC bus voltage. Offered to the SG families (SG-RS/RT, SG-CX/KTL), unticked by default.",
+                "de": "SG-Strangwechselrichter: vier weitere Leseregister aus einem Erfahrungsbericht (SG8.0RT) - Gesamtlaufzeit, tägliche Betriebszeit, Arbeitszustand 2 und Zwischenkreisspannung. Für die SG-Familien (SG-RS/RT, SG-CX/KTL), standardmäßig nicht angehakt.",
+                "ru": "Струнные инверторы SG: ещё четыре регистра для чтения из отчёта пользователя (SG8.0RT) - общее время работы, ежедневное время работы, рабочее состояние 2 и напряжение шины постоянного тока. Для семейств SG (SG-RS/RT, SG-CX/KTL), по умолчанию не отмечены.",
+                "pt": "Inversores de string SG: mais quatro registos de leitura de um relato de utilizador (SG8.0RT) - tempo de funcionamento total, tempo de funcionamento diário, estado de funcionamento 2 e tensão do barramento CC. Para as famílias SG (SG-RS/RT, SG-CX/KTL), não marcados por predefinição.",
+                "nl": "SG-stringomvormers: vier extra leesregisters uit een praktijkrapport (SG8.0RT) - totale bedrijfstijd, dagelijkse bedrijfstijd, werkingstoestand 2 en tussenkringspanning. Voor de SG-families (SG-RS/RT, SG-CX/KTL), standaard niet aangevinkt.",
+                "fr": "Onduleurs string SG : quatre registres de lecture supplémentaires issus d’un retour d’expérience (SG8.0RT) - durée de fonctionnement totale, durée de fonctionnement quotidienne, état de fonctionnement 2 et tension du bus CC. Pour les familles SG (SG-RS/RT, SG-CX/KTL), non cochés par défaut.",
+                "it": "Inverter di stringa SG: altri quattro registri di lettura da una segnalazione sul campo (SG8.0RT) - tempo di funzionamento totale, tempo di funzionamento giornaliero, stato di funzionamento 2 e tensione del bus CC. Per le famiglie SG (SG-RS/RT, SG-CX/KTL), non selezionati per impostazione predefinita.",
+                "es": "Inversores de cadena SG: cuatro registros de lectura más a partir de un informe de campo (SG8.0RT) - tiempo de funcionamiento total, tiempo de funcionamiento diario, estado de funcionamiento 2 y tensión del bus CC. Para las familias SG (SG-RS/RT, SG-CX/KTL), sin marcar de forma predeterminada.",
+                "pl": "Falowniki łańcuchowe SG: cztery kolejne rejestry do odczytu z raportu użytkownika (SG8.0RT) - całkowity czas pracy, dzienny czas pracy, stan pracy 2 i napięcie szyny DC. Dla rodzin SG (SG-RS/RT, SG-CX/KTL), domyślnie niezaznaczone.",
+                "uk": "Струнні інвертори SG: ще чотири регістри для читання зі звіту користувача (SG8.0RT) - загальний час роботи, щоденний час роботи, робочий стан 2 і напруга шини постійного струму. Для сімейств SG (SG-RS/RT, SG-CX/KTL), типово не позначені.",
+                "zh-cn": "SG 组串式逆变器：根据实测反馈（SG8.0RT）新增四个只读寄存器——总运行时间、当日运行时间、工作状态 2 和直流母线电压。面向 SG 系列（SG-RS/RT、SG-CX/KTL），默认不勾选。"
+            },
             "0.7.0": {
                 "en": "Device detection: the type code (register 5000) names model and family (SH-T, SH-RT, SH-RS, MG-RL, SH…K, SG), plus battery, smart meter, wallbox and EMS mode (section Device on the tab Overview, info.device.*). Register proposal per device. Write lock: only registers the family supports are written; SG, SH…K and unknown devices are never written, MG5-10RL without forced charging. SG string inverters readable (17 new rows). \"No value\" answers (0xFFFF/0x7FFF) become null. New title \"Sungrow local\".",
                 "de": "Geräteerkennung: Der Typcode (Register 5000) nennt Modell und Familie (SH-T, SH-RT, SH-RS, MG-RL, SH…K, SG), dazu Akku, Smart Meter, Wallbox und EMS-Modus (Abschnitt Gerät im Reiter Übersicht, info.device.*). Registervorschlag je Gerät. Schreibsperre: geschrieben werden nur Register, die die Familie unterstützt; SG, SH…K und unbekannte Geräte nie, MG5-10RL ohne Zwangsladen. SG-Stringwechselrichter lesbar (17 neue Zeilen). „Kein Wert“ (0xFFFF/0x7FFF) wird null. Neuer Titel „Sungrow lokal“.",
@@ -80,19 +93,6 @@
                 "pl": "Identyfikatory stanów zawierają tylko [A-Za-z0-9_,-]: \"/\" i inne znaki specjalne zamieniane są na \"_\" (np. 53051_Charge_discharge_command). Stare obiekty są przenoszone (custom/historia z aliasId, wartość, pomieszczenia) – przestaw skrypty i wizualizacje na nowe ID.\nRola level.mode zmienia się na level.\nSzablon vis Akku: rejestr 53051 opisany jako polecenie trybu wymuszonego.",
                 "uk": "Ідентифікатори станів містять лише [A-Za-z0-9_,-]: \"/\" та інші спецсимволи замінюються на \"_\" (напр. 53051_Charge_discharge_command). Старі об'єкти переносяться (custom/історія з aliasId, значення, кімнати) – переведіть скрипти та візуалізації на нові ID.\nРоль level.mode стає level.\nШаблон vis Akku: регістр 53051 підписано як команду примусового режиму.",
                 "zh-cn": "状态 ID 仅包含 [A-Za-z0-9_,-]：\"/\" 等特殊字符替换为 \"_\"（如 53051_Charge_discharge_command）。旧对象会被迁移（custom/历史记录带 aliasId、值、房间）——请将脚本和可视化切换到新 ID。\n角色 level.mode 改为 level。\nvis 模板 Akku：寄存器 53051 标注为强制模式命令。"
-            },
-            "0.4.2": {
-                "en": "When stopping, the connection is closed without waiting (no plain timer during shutdown).\nAdmin: sizes for large screens in the tab *Tools*; Dutch text completed.\nREADME: formula of the house consumption tile (AC output 43034 + grid).",
-                "de": "Beim Stoppen wird die Verbindung geschlossen, ohne zu warten (kein einfacher Timer beim Herunterfahren).\nAdmin: Größen für große Bildschirme im Reiter *Werkzeuge*; niederländischer Text ergänzt.\nREADME: Formel der Kachel Hausverbrauch (AC-Ausgang 43034 + Netz).",
-                "ru": "При остановке соединение закрывается без ожидания (простой таймер во время отключения отсутствует).\nАдминистратор: размеры больших экранов во вкладке *Инструменты*; текст на голландском языке заполнен.\nREADME: формула плитки потребления жилья (выход переменного тока 43034 + сетка).",
-                "pt": "Ao parar, a conexão é fechada sem esperar (sem timer durante o desligamento).\nAdmin: tamanhos para telas grandes na aba *Tools*; texto em holandês.\nREADME: fórmula da placa de consumo da casa (saída AC 43034+ grade).",
-                "nl": "Tijdens het stoppen wordt de verbinding gesloten zonder te wachten (geen gewone timer tijdens de uitschakeling).\nAdmin: formaten voor grote schermen in het tabblad *Tools*; Nederlandse tekst ingevuld.\nREADME: formule van de tegel voor het huisverbruik (AC-uitgang 43034 + net).",
-                "fr": "À l'arrêt, la connexion est fermée sans attendre (pas de chronomètre à l'arrêt).\nAdmin : taille des grands écrans dans l'onglet *Outils* ; texte en néerlandais terminé.\nREADME : formule de la tuile de consommation domestique (sortie AC 43034 + réseau).",
-                "it": "Quando si ferma, la connessione si chiude senza attendere (nessun timer).\nAdmin: per schermi grandi nella scheda *Strumenti*; testo olandese completato.\nREADME: formula del riquadro consumi domestici (uscita AC 43034 + rete).",
-                "es": "Cuando se detiene, la conexión se cierra sin esperar (sin temporizador durante el apagado).\nAdmin: tamaños para pantallas grandes en la pestaña *Tools*; texto en holandés.\nREADME: fórmula del azulejo de consumo doméstico (salida AC 43034 + red).",
-                "pl": "Podczas zatrzymywania połączenie jest zamknięte bez czekania (brak zwykłego timera podczas wyłączania).\nAdministrator: rozmiary dużych ekranów w zakładce *Narzędzia*; tekst holenderski zakończony.\nREADME: wzór płytki zużycia domu (wyjście AC 43034 + siatka).",
-                "uk": "При зупинці з'єднання закривається без очікування (без звичайного таймера під час відключення).\nАдмін: розміри для великих екранів у вкладці *Інструменти*; Голландський текст завершено.\nREADME: формула плитки споживання будинку (вихід змінного струму 43034+сітка).",
-                "zh-cn": "停止时，无需等待即可关闭连接（关机期间没有普通计时器）。\n管理员：“工具” 选项卡中的大屏幕尺寸；荷兰语文本已完成。\n自述文件：房屋消费分摊公式（交流电输出 43034 + 电网）。"
             }
         },
         "titleLang": {
@@ -3930,6 +3930,78 @@
                 "group": "live",
                 "source": "Sungrow SG protocol V1.1.85",
                 "note": "Sungrow SG protocol V1.1.85"
+            },
+            {
+                "enabled": false,
+                "_address": 35006,
+                "deviceId": 1,
+                "name": "SG Total running time",
+                "description": "Total running time of the SG string inverter in grid operation",
+                "unit": "h",
+                "type": "uint32sw",
+                "len": 2,
+                "factor": 1,
+                "offset": 0,
+                "role": "value",
+                "states": "",
+                "room": "",
+                "group": "info",
+                "source": "field report Alex1808 (SG8.0RT), forum 85867",
+                "note": "field report Alex1808 (SG8.0RT), forum 85867 - low word first (uint32sw)"
+            },
+            {
+                "enabled": false,
+                "_address": 35081,
+                "deviceId": 1,
+                "name": "SG Work state 2",
+                "description": "Detailed work/running state of the SG string inverter (bit-coded 32-bit word; see the SG protocol)",
+                "unit": "",
+                "type": "uint32sw",
+                "len": 2,
+                "factor": 1,
+                "offset": 0,
+                "role": "value",
+                "states": "",
+                "room": "",
+                "group": "live",
+                "source": "field report Alex1808 (SG8.0RT), forum 85867",
+                "note": "field report Alex1808 (SG8.0RT), forum 85867 - low word first (uint32sw)"
+            },
+            {
+                "enabled": false,
+                "_address": 35113,
+                "deviceId": 1,
+                "name": "SG Daily running time",
+                "description": "Running time of the SG string inverter on the current day",
+                "unit": "min",
+                "type": "uint16be",
+                "len": 1,
+                "factor": 1,
+                "offset": 0,
+                "role": "value",
+                "states": "",
+                "room": "",
+                "group": "energy",
+                "source": "field report Alex1808 (SG8.0RT), forum 85867",
+                "note": "field report Alex1808 (SG8.0RT), forum 85867"
+            },
+            {
+                "enabled": false,
+                "_address": 35147,
+                "deviceId": 1,
+                "name": "SG Bus voltage",
+                "description": "DC bus (intermediate circuit) voltage of the SG string inverter",
+                "unit": "V",
+                "type": "uint16be",
+                "len": 1,
+                "factor": 0.1,
+                "offset": 0,
+                "role": "value.voltage",
+                "states": "",
+                "room": "",
+                "group": "live",
+                "source": "field report Alex1808 (SG8.0RT), forum 85867",
+                "note": "field report Alex1808 (SG8.0RT), forum 85867"
             }
         ],
         "holdingRegs": [

@@ -405,6 +405,15 @@ requests, late answers, total failure and connection loss.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### 0.7.1 (2026-11-29)
+
+- **More SG string-inverter registers (read only):** four registers from a field report of an SG8.0RT
+  (WiNet-S, forum thread 85867) – total running time (5006), detailed work state 2 (5081), daily running
+  time (5113) and the DC bus voltage (5147). They are offered to the SG string-inverter families
+  (SG-RS/RT and SG-CX/KTL) because they belong to the SG protocol, not just to the SG8.0RT; unticked by
+  default (opt-in). The remaining values from the report (daily/total yield, temperature, MPPT, phase
+  voltages, reactive power, power factor, grid frequency) are already covered by existing rows.
+
 ### 0.7.0 (2026-11-29)
 
 - **Device detection:** the device type code (register 5000) names model and family (SH-T, SH-RT, SH-RS, MG-RL,
