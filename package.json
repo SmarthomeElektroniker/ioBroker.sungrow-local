@@ -1,6 +1,6 @@
 {
   "name": "iobroker.sungrow-local",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "Sungrow inverters locally via Modbus TCP - own poll interval per register group.",
   "author": {
     "name": "Immanuel",
