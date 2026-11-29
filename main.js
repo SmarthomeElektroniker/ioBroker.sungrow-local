@@ -141,6 +141,18 @@ class SungrowLocal extends utils.Adapter {
             retry: null,
             /** written texts (info.device.*), to warn once */
             lastLock: undefined,
+            /** the detection of this run finished (successful or not) */
+            attempted: false,
+            /**
+             * commands that came before the first detection of this run while nothing is known about the device
+             * (first start after the update, no family chosen): they wait for the detection instead of being
+             * rejected; latest command per state
+             *
+             * @type {Map<string, ioBroker.State>}
+             */
+            pending: new Map(),
+            /** @type {ioBroker.Timeout|undefined|null} */
+            pendingTimer: null,
         };
     }
 
@@ -1157,6 +1169,15 @@ class SungrowLocal extends utils.Adapter {
      * @param {ioBroker.State | null | undefined} state State
      */
     onStateChange(id, state) {
+        this.handleCommand(id, state, false);
+    }
+
+    /**
+     * @param {string} id State ID
+     * @param {ioBroker.State | null | undefined} state State
+     * @param {boolean} replay Command that waited for the device detection (counted already, not deferred again)
+     */
+    handleCommand(id, state, replay) {
         if (!state || state.ack) {
             return;
         }
@@ -1169,7 +1190,7 @@ class SungrowLocal extends utils.Adapter {
         if (!reg) {
             return;
         }
-        if (reg.write) {
+        if (reg.write && !replay) {
             this.countCommand(reg);
         }
         if (!reg.write) {
@@ -1206,7 +1227,20 @@ class SungrowLocal extends utils.Adapter {
         }
         // device family: only registers the protocol of the (detected or chosen) family lists; SG and unknown
         // devices are never written
-        const gate = D.writeCheck(D.resolve(this.config, this.device.detection), reg, isWallboxEms(reg));
+        const resolved = D.resolve(this.config, this.device.detection);
+        const gate = D.writeCheck(resolved, reg, isWallboxEms(reg));
+        if (
+            !gate.ok &&
+            gate.reason === 'writeUnknown' &&
+            resolved.familySource === 'none' &&
+            !replay &&
+            !this.device.attempted &&
+            !this.unloading
+        ) {
+            // nothing known about the device yet (first start after the update): wait for the detection
+            this.deferUntilDetected(id, state);
+            return;
+        }
         if (!gate.ok) {
             const why = D.reasonText(gate);
             this.log.warn(`${id}: ${why} - write of ${state.val} rejected`);
@@ -1845,6 +1879,7 @@ class SungrowLocal extends utils.Adapter {
                 }
                 this.device.detection = det;
                 this.device.fresh = true;
+                this.device.attempted = true;
                 if (this.device.retry) {
                     this.clearTimeout(this.device.retry);
                     this.device.retry = null;
@@ -1852,6 +1887,7 @@ class SungrowLocal extends utils.Adapter {
                 await this.applyDevice(true);
                 return det;
             } catch (e) {
+                this.device.attempted = true;
                 const text = (e && /** @type {any} */ (e).message) || String(e);
                 this.log.warn(
                     `Device detection (${reason}) failed: ${text}${this.device.resolved.writeLock ? ` - ${D.reasonText({ reason: this.device.resolved.writeLock, args: this.device.resolved.writeLockArgs })}` : ''}; next try in 5 min`,
@@ -1873,6 +1909,44 @@ class SungrowLocal extends utils.Adapter {
             return await run;
         } finally {
             this.device.running = null;
+            if (this.device.attempted) {
+                this.flushPendingWrites();
+            }
+        }
+    }
+
+    /**
+     * Holds a command back until the first device detection of this run (at most 60 s).
+     *
+     * @param {string} id State ID
+     * @param {ioBroker.State} state Command
+     */
+    deferUntilDetected(id, state) {
+        this.device.pending.set(id, state);
+        this.log.info(`${id}: device not detected yet - write of ${state.val} waits for the device detection`);
+        if (!this.device.pendingTimer) {
+            this.device.pendingTimer = this.setTimeout(() => {
+                this.device.pendingTimer = null;
+                // no detection in time (gateway not reachable): the commands are checked as they are now
+                this.device.attempted = true;
+                this.flushPendingWrites();
+            }, 60000);
+        }
+    }
+
+    /** Checks the commands that waited for the device detection again (written or rejected now) */
+    flushPendingWrites() {
+        if (this.device.pendingTimer) {
+            this.clearTimeout(this.device.pendingTimer);
+            this.device.pendingTimer = null;
+        }
+        const list = [...this.device.pending];
+        this.device.pending.clear();
+        if (this.unloading) {
+            return;
+        }
+        for (const [id, state] of list) {
+            this.handleCommand(id, state, true);
         }
     }
 
@@ -1920,6 +1994,11 @@ class SungrowLocal extends utils.Adapter {
             this.clearTimeout(this.device.retry);
             this.device.retry = null;
         }
+        if (this.device.pendingTimer) {
+            this.clearTimeout(this.device.pendingTimer);
+            this.device.pendingTimer = null;
+        }
+        this.device.pending.clear();
         const done = () => {
             try {
                 callback();

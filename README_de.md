@@ -89,7 +89,9 @@ Ein Akkutyp-Register gibt es in den Protokollen nicht.
   Abschnitt und im Log.
 - **Schreibsperre:** Geschrieben wird (freigegebene Register, Akkusteuerung, Wallbox-EMS) nur, wenn die Familie das
   Register laut Protokoll unterstützt. SG, ältere SH…K und unbekannte Geräte werden nie beschrieben – ein Gerät, das
-  sich als SG meldet, auch dann nicht, wenn eine Hybridfamilie gewählt ist. MG5-10RL: kein Zwangsladen (33208 ff.).
+  sich als SG meldet, auch dann nicht, wenn eine Hybridfamilie gewählt ist. MG5-10RL: kein Zwangsladen (33208 ff.). Beim allerersten
+  Start (noch nichts erkannt, Familie „Automatisch“) wartet ein Schreibbefehl, der vor der Erkennung kommt, auf sie
+  (höchstens 60 s) und wird dann geschrieben oder abgelehnt.
 - **SG-Stringwechselrichter (nur lesen):** 17 neue Vorlage-Zeilen, u. a. Wirkleistung 5031, Zählerleistung 5083 ff.,
   Lastleistung 5091, Einspeisung/Bezug 5093–5099, Gesamtertrag 5144 (0,1 kWh – 5004 zählt beim SG in 1 kWh),
   Netzfrequenz 5148. Karten und Übersichtskacheln nutzen die SG-Adressen (PV 5017, AC 5031, Netz 5083, Haus 5091).

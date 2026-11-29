@@ -529,6 +529,7 @@ describe('devices: adapter (write locks, battery control, admin)', () => {
 
     it('unknown device (no detection, family "auto"): a released register is not written - clear log and write log', async () => {
         const { a, sent } = adapter({});
+        a.device.attempted = true; // the detection of this run is over
         const reg = maxSoc();
         a.regsById.set(`${NS}.${reg.id}`, reg);
         a.onStateChange(`${NS}.${reg.id}`, { val: 90, ack: false });
@@ -536,6 +537,38 @@ describe('devices: adapter (write locks, battery control, admin)', () => {
         assert.deepStrictEqual(sent, []);
         assert.ok(a.logsOf('warn').some(m => m.includes('writing is locked: the device is not detected')));
         assert.strictEqual(a.writeLog[0].result, 'notSupported');
+    });
+
+    it('first start (nothing known yet): a command waits for the detection, then it is written or rejected', async () => {
+        for (const [d, expected] of [
+            [det('sh-t', 0x0e26), 1],
+            [null, 0],
+        ]) {
+            const { a, sent } = adapter({});
+            const reg = maxSoc();
+            a.regsById.set(`${NS}.${reg.id}`, reg);
+            a.onStateChange(`${NS}.${reg.id}`, { val: 80, ack: false });
+            a.onStateChange(`${NS}.${reg.id}`, { val: 90, ack: false });
+            await settle();
+            assert.deepStrictEqual(sent, [], 'held back');
+            assert.strictEqual(a.writeLog.length, 0, 'not rejected');
+            assert.ok(a.logsOf('info').some(m => m.includes('waits for the device detection')));
+            // detection finished (successful: SH-T / failed: still unknown)
+            a.device.detection = d;
+            a.device.attempted = true;
+            a.flushPendingWrites();
+            await settle();
+            assert.deepStrictEqual(
+                sent,
+                expected ? [[reg.alias, 90]] : [],
+                `latest command only, ${d ? d.family : 'no detection'}`,
+            );
+            if (!expected) {
+                assert.strictEqual(a.writeLog[0].result, 'notSupported');
+            }
+            assert.strictEqual(a.device.pendingTimer, null);
+            assert.strictEqual(a.device.pending.size, 0);
+        }
     });
 
     it('SG detected: never written, also when the user chose SH-T; SH-T detected: written', async () => {

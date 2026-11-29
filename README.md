@@ -188,6 +188,8 @@ supports the register according to the protocol. SG, SH…K and unknown devices 
 answers as SG string inverter is not written even when a hybrid family is chosen. Rejected commands are logged
 (`… not supported by MG5-10RL …`) and appear in the write log as "not for this device". Only the automatic return of
 the battery control to *normal* (restoring what the adapter wrote before) is allowed while the device is not detected yet.
+On the very first start (nothing detected before, family *automatic*) a register command that comes before the
+detection waits for it (at most 60 s) and is then written or rejected.
 
 **"No value":** Sungrow devices answer registers a model does not support with 0xFFFF (U16), 0xFFFFFFFF (U32),
 0x7FFF (S16) or 0x7FFFFFFF (S32). Such a value becomes `null` (e.g. MPPT 3 of an SH-RT instead of 6553.5 V);
@@ -403,7 +405,7 @@ requests, late answers, total failure and connection loss.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.7.0 (2026-11-29)
 
 - **Device detection:** the device type code (register 5000) names model and family (SH-T, SH-RT, SH-RS, MG-RL,
   older SH…K, SG-RS/RT, SG-CX/KTL; 232 codes), plus battery (at the inverter / Sungrow SBH/SBR at unit 2), smart
@@ -422,6 +424,10 @@ requests, late answers, total failure and connection loss.
 - **"No value" answers** (0xFFFF / 0x7FFF / 0xFFFFFFFF / 0x7FFFFFFF) become `null` instead of e.g. 6553.5 V
   (setting `noValueAsNull`, default on).
 - Setup wizard: shows the detected family and uses the same proposal.
+- First start after the update (no detection stored yet, family "automatic"): a write command that comes before
+  the detection waits for it (at most 60 s) instead of being rejected.
+- Title and description no longer limited to WiNet-S2/hybrid inverters: "Sungrow local" – Sungrow inverters
+  locally via Modbus TCP (11 languages). The Modbus IP whitelist hint only for the WiNet-S2 (the WiNet-S has none).
 
 ### 0.6.1 (2026-11-25)
 
