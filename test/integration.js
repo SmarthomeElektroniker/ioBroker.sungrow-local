@@ -6,9 +6,11 @@ const io = require('../io-package.json');
 const { CATALOG } = require('../lib/catalog');
 
 // Starts a temporary js-controller, installs the adapter and runs it against a simulated WiNet-S2.
-// Locally: IOB_CONTROLLER=latest npm run test:integration
+// Locally: npm run test:integration (IOB_CONTROLLER=dev to try the development js-controller)
+// Default "latest": the testing default "dev" (js-controller 8.0.0-beta.1 of 2026-11-29) does not create
+// iobroker-data/iobroker.json - the harness fails before the adapter starts.
 tests.integration(path.join(__dirname, '..'), {
-    controllerVersion: process.env.IOB_CONTROLLER || undefined,
+    controllerVersion: process.env.IOB_CONTROLLER || 'latest',
 
     defineAdditionalTests({ suite }) {
         suite('Against a simulated WiNet-S2', getHarness => {
