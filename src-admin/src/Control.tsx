@@ -49,6 +49,7 @@ const RESULT_COLORS: Record<string, 'success' | 'warning' | 'error' | 'default' 
     failed: 'error',
     readOnly: 'default',
     notReleased: 'default',
+    notSupported: 'warning',
     rejected: 'error',
     unchanged: 'info',
 };
@@ -455,9 +456,7 @@ export function ControlView(props: ConfigGenericProps & { onData: (d: Native) =>
                                 type="number"
                                 label={t(key)}
                                 value={data[key] === undefined ? def : (data[key] as number)}
-                                onChange={e =>
-                                    setNative({ [key]: Math.max(min, parseInt(e.target.value, 10) || min) })
-                                }
+                                onChange={e => setNative({ [key]: Math.max(min, parseInt(e.target.value, 10) || min) })}
                                 slotProps={{ htmlInput: { min, step: 1 } }}
                             />
                         ))}
@@ -612,12 +611,16 @@ export function ControlView(props: ConfigGenericProps & { onData: (d: Native) =>
                                     <TableCell>
                                         <WriteCounter
                                             commands={
-                                                states[writeCounterId(rowStateId(ref.regType, ref.row), 'commandsToday')]
+                                                states[
+                                                    writeCounterId(rowStateId(ref.regType, ref.row), 'commandsToday')
+                                                ]
                                             }
                                             written={
                                                 states[writeCounterId(rowStateId(ref.regType, ref.row), 'writtenToday')]
                                             }
-                                            limit={data.writeWarnPerDay === undefined ? 50 : Number(data.writeWarnPerDay)}
+                                            limit={
+                                                data.writeWarnPerDay === undefined ? 50 : Number(data.writeWarnPerDay)
+                                            }
                                         />
                                     </TableCell>
                                     <TableCell>

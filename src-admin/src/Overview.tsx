@@ -53,6 +53,7 @@ import {
     useStates,
 } from './shared';
 import Wizard from './Wizard';
+import { DevicePanel, useDevice } from './Device';
 import flowLib from '../../lib/flow.js';
 
 const { energyFlow } = flowLib;
@@ -77,6 +78,19 @@ const SOURCES: Record<string, { regType: RegType; unit: number; alias: number }[
     gridToday: [{ regType: 'inputRegs', unit: 1, alias: 43036 }],
     exportToday: [{ regType: 'inputRegs', unit: 1, alias: 43045 }],
 };
+/** SG string inverters (0.7.0): PV 5017, grid 5083, house = load 5091, energies 5003 / 5097 / 5093 */
+const SG_SOURCES: Record<string, { regType: RegType; unit: number; alias: number }[]> = {
+    pv: [{ regType: 'inputRegs', unit: 1, alias: 35017 }],
+    soc: [],
+    battery: [],
+    grid: [{ regType: 'inputRegs', unit: 1, alias: 35083 }],
+    house: [{ regType: 'inputRegs', unit: 1, alias: 35091 }],
+    pvToday: [{ regType: 'inputRegs', unit: 1, alias: 35003 }],
+    temp: [{ regType: 'inputRegs', unit: 1, alias: 35008 }],
+    gridToday: [{ regType: 'inputRegs', unit: 1, alias: 35097 }],
+    exportToday: [{ regType: 'inputRegs', unit: 1, alias: 35093 }],
+};
+const SG_TILES = ['pv', 'grid', 'house', 'pvToday', 'gridToday', 'exportToday'];
 const FIXED = Object.keys(SOURCES);
 /** optional extra sources (used when they are read, never required) */
 const OPTIONAL = {
@@ -296,14 +310,21 @@ export function OverviewView(props: ConfigGenericProps & { onData: (d: Native) =
     const data = props.data as Native;
     const [wizard, setWizard] = React.useState(!String(data.host || '').trim());
     const [addMenu, setAddMenu] = React.useState<HTMLElement | null>(null);
+    const device = useDevice(props);
+    const isSg = String(device.resolved.family).startsWith('sg-');
+    const SRC = isSg ? SG_SOURCES : SOURCES;
     const tiles: string[] =
-        Array.isArray(data.overviewTiles) && data.overviewTiles.length ? data.overviewTiles : DEFAULT_TILES;
+        Array.isArray(data.overviewTiles) && data.overviewTiles.length
+            ? data.overviewTiles
+            : isSg
+              ? SG_TILES
+              : DEFAULT_TILES;
     const groups = (data.groups || []).filter(g => g && g.name && g.enabled !== false);
     const gk = (name: string): string => `info.groups.${name.replace(/[^A-Za-z0-9_-]/g, '_')}`;
 
     // state IDs: tiles + diagnostics
     const tileIds = new Set<string>();
-    for (const s of Object.values(OPTIONAL)) {
+    for (const s of isSg ? [] : Object.values(OPTIONAL)) {
         const row = findRow(data, s);
         if (row) {
             tileIds.add(rowStateId(s.regType, row));
@@ -313,7 +334,7 @@ export function OverviewView(props: ConfigGenericProps & { onData: (d: Native) =
         if (id.startsWith('reg:')) {
             tileIds.add(id.substring(4));
         }
-        for (const s of SOURCES[id] || []) {
+        for (const s of SRC[id] || []) {
             const row = findRow(data, s);
             if (row) {
                 tileIds.add(rowStateId(s.regType, row));
@@ -343,7 +364,7 @@ export function OverviewView(props: ConfigGenericProps & { onData: (d: Native) =
     };
     const missingOf = (id: string): { regType: RegType; row: Row; index: number }[] => {
         const out: { regType: RegType; row: Row; index: number }[] = [];
-        for (const s of SOURCES[id] || []) {
+        for (const s of SRC[id] || []) {
             const index = (data[s.regType] || []).findIndex(r => r && aliasOf(r) === s.alias && unitOf(r) === s.unit);
             if (index < 0) {
                 continue;
@@ -361,14 +382,16 @@ export function OverviewView(props: ConfigGenericProps & { onData: (d: Native) =
         const row = findRow(data, x);
         return row && isActive({ regType: x.regType, index: 0, row, key: '' }) ? val(x) : undefined;
     };
-    const flow = energyFlow({
-        pv: val(OPTIONAL.pv),
-        battPower: val(OPTIONAL.battPower),
-        battCurrent: val(OPTIONAL.battCurrent),
-        battSigned: activeVal(OPTIONAL.battSigned),
-        acPower: activeVal(SOURCES.house[0]),
-        grid: val(SOURCES.grid[0]),
-    });
+    const flow = isSg
+        ? energyFlow({ grid: val(SG_SOURCES.grid[0]), load: activeVal(SG_SOURCES.house[0]) })
+        : energyFlow({
+              pv: val(OPTIONAL.pv),
+              battPower: val(OPTIONAL.battPower),
+              battCurrent: val(OPTIONAL.battCurrent),
+              battSigned: activeVal(OPTIONAL.battSigned),
+              acPower: activeVal(SOURCES.house[0]),
+              grid: val(SOURCES.grid[0]),
+          });
 
     const tileValue = (id: string): TileValue => {
         const missing = missingOf(id);
@@ -378,11 +401,11 @@ export function OverviewView(props: ConfigGenericProps & { onData: (d: Native) =
         }
         switch (id) {
             case 'pv': {
-                const v = val(SOURCES.pv[0]);
+                const v = SRC.pv[0] ? val(SRC.pv[0]) : undefined;
                 return { title, value: power(v), color: v ? '#e0a100' : undefined, sub: t('tileSub_pv') };
             }
             case 'soc': {
-                const v = val(SOURCES.soc[0]);
+                const v = SRC.soc[0] ? val(SRC.soc[0]) : undefined;
                 return { title, value: v === undefined ? '–' : `${fmt(v, 1)} %`, sub: t('tileSub_soc') };
             }
             case 'battery': {
@@ -407,7 +430,7 @@ export function OverviewView(props: ConfigGenericProps & { onData: (d: Native) =
                 };
             }
             case 'grid': {
-                const v = val(SOURCES.grid[0]);
+                const v = SRC.grid[0] ? val(SRC.grid[0]) : undefined;
                 return {
                     title,
                     value: power(v === undefined ? undefined : Math.abs(v)),
@@ -422,17 +445,22 @@ export function OverviewView(props: ConfigGenericProps & { onData: (d: Native) =
                 return {
                     title,
                     value: power(flow.house === undefined ? undefined : Math.max(0, flow.house)),
-                    sub: flow.houseSource === 'balance' ? t('tileSub_houseBalance') : t('tileSub_house'),
+                    sub:
+                        flow.houseSource === 'balance'
+                            ? t('tileSub_houseBalance')
+                            : flow.houseSource === 'load'
+                              ? t('tileSub_houseLoad')
+                              : t('tileSub_house'),
                 };
             }
             case 'pvToday':
             case 'gridToday':
             case 'exportToday': {
-                const v = val(SOURCES[id][0]);
+                const v = SRC[id][0] ? val(SRC[id][0]) : undefined;
                 return { title, value: v === undefined ? '–' : `${fmt(v, 1)} kWh`, sub: t('today') };
             }
             case 'temp': {
-                const v = val(SOURCES.temp[0]);
+                const v = SRC.temp[0] ? val(SRC.temp[0]) : undefined;
                 return { title, value: v === undefined ? '–' : `${fmt(v, 1)} °C` };
             }
             default: {
@@ -604,6 +632,7 @@ export function OverviewView(props: ConfigGenericProps & { onData: (d: Native) =
                     />
                 ))}
             </Box>
+            <DevicePanel {...props} />
             <Box sx={{ display: 'flex', alignItems: 'center', mb: 1, gap: 1, flexWrap: 'wrap' }}>
                 <Typography
                     variant="h6"
@@ -692,7 +721,18 @@ export default class Overview extends ConfigGeneric<ConfigGenericProps, ConfigGe
     onData = (data: Native): void => {
         this.props.onChange(data, undefined, () => {
             this.props.oContext.forceUpdate(
-                ['inputRegs', 'holdingRegs', 'groups', 'host', 'port', 'overviewTiles'],
+                [
+                    'inputRegs',
+                    'holdingRegs',
+                    'groups',
+                    'host',
+                    'port',
+                    'overviewTiles',
+                    'deviceFamily',
+                    'deviceBattery',
+                    'deviceMeter',
+                    'deviceWallbox',
+                ],
                 data,
             );
         });

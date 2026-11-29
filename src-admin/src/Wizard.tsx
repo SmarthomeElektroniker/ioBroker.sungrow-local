@@ -19,44 +19,19 @@ import {
 } from '@mui/material';
 import type { ConfigGenericProps } from '@iobroker/json-config';
 
-import {
-    type Native,
-    allRows,
-    analyseNative,
-    clone,
-    metaOf,
-    parseStates,
-    sendTo,
-    t,
-    unitOf,
-    aliasOf,
-    LEVEL_COLORS,
-} from './shared';
+import { type Native, analyseNative, metaOf, parseStates, sendTo, t, unitOf, aliasOf, LEVEL_COLORS } from './shared';
 import { LoadBar } from './BusLoad';
+import { D, familyLabel } from './Device';
 
 const PROFILES = ['basis', 'akku', 'erweitert'] as const;
 type Profile = (typeof PROFILES)[number];
 
-/** Configuration with the registers of a profile ticked (rows without template data stay as they are) */
-export function applyProfile(data: Native, profile: Profile, opts: { unit2: boolean }): Native {
-    const out = clone(data);
-    const rank = PROFILES.indexOf(profile);
-    for (const ref of allRows(out)) {
-        const m = metaOf(ref.regType, ref.row);
-        if (!m || !m.profile) {
-            continue;
-        }
-        let on = PROFILES.indexOf(m.profile as Profile) <= rank && PROFILES.indexOf(m.profile as Profile) >= 0;
-        if (unitOf(ref.row) === 2 && !opts.unit2) {
-            on = false;
-        }
-        const row = out[ref.regType][ref.index];
-        row.enabled = on;
-        if (ref.regType === 'holdingRegs' && on) {
-            row.poll = true;
-        }
-    }
-    return out;
+/**
+ * Configuration with the registers of a profile ticked - only those the detected device supports and whose
+ * accessory is there (lib/devices.js applyProfile, the same rules as the tab "Overview")
+ */
+export function applyProfile(data: Native, profile: Profile, res: any): Native {
+    return D.applyProfile(data, res, profile, metaOf).native;
 }
 
 /** Model name from the device type code (value table of the template row "Device type code") */
@@ -115,7 +90,11 @@ export default function Wizard(
     const result = test.result;
     const batteryAt1 = !!result && (result.batteryVoltage > 0 || result.batteryLevel > 0);
     const unit2 = !!result && typeof result.unit2Level === 'number';
-    const suggested: Profile = unit2 ? 'erweitert' : batteryAt1 ? 'akku' : 'basis';
+    const detection = result && result.detection ? result.detection : null;
+    // device of the test with the choices of the user (tab "Overview"); without a test nothing is hidden
+    const res = D.resolve(data, detection);
+    const sg = String(res.family).startsWith('sg-');
+    const suggested: Profile = sg ? 'basis' : unit2 ? 'erweitert' : batteryAt1 ? 'akku' : 'basis';
     const chosen: Profile = profile || suggested;
 
     const runTest = async (): Promise<void> => {
@@ -133,10 +112,10 @@ export default function Wizard(
         }
     };
 
-    const preview = (p: Profile): any => analyseNative(applyProfile(data, p, { unit2 }));
+    const preview = (p: Profile): any => analyseNative(applyProfile(data, p, res));
 
     const finish = (): void => {
-        const out = applyProfile(data, chosen, { unit2 });
+        const out = applyProfile(data, chosen, res);
         out.host = host.trim();
         out.port = parseInt(port, 10) || 502;
         props.onData(out);
@@ -265,11 +244,24 @@ export default function Wizard(
                             >
                                 {t(
                                     'wizardFound',
-                                    modelOf(data, result.deviceTypeCode),
+                                    (detection && detection.model) || modelOf(data, result.deviceTypeCode),
                                     result.serial || '–',
                                     result.ms,
                                 )}
                             </Typography>
+                            {detection ? (
+                                <Typography variant="body2">
+                                    {t(
+                                        'wizardFamily',
+                                        familyLabel(detection.family),
+                                        detection.mppt || '–',
+                                        t(`device_${detection.meter}`),
+                                    )}
+                                </Typography>
+                            ) : null}
+                            {res.writeLock && res.writeLock !== 'writeUnknown' ? (
+                                <Typography variant="body2">{t('wizardReadOnlyDevice')}</Typography>
+                            ) : null}
                             <Typography variant="body2">
                                 {batteryAt1
                                     ? t('wizardBattery', result.batteryLevel, result.batteryVoltage)

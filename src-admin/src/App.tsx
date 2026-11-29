@@ -20,6 +20,65 @@ I18n.extendTranslations(de as any, 'de');
 I18n.setLanguage(language);
 
 const start = Date.now();
+/** Simulated detection (?device=sh20t|sg10rt|mg8rl) */
+function simulatedDevice(): any {
+    const kind = params.get('device') || 'sh20t';
+    const at = start - 3 * 60000;
+    if (kind === 'sg10rt') {
+        return {
+            at,
+            typeCode: 0x2433,
+            typeHex: '0x2433',
+            model: 'SG10RT',
+            family: 'sg-rs-rt',
+            mppt: 2,
+            nominalPower: 10,
+            battery: 'none',
+            meter: 'yes',
+            meterPower: 850,
+            wallbox: 'no',
+            errors: [],
+        };
+    }
+    if (kind === 'mg8rl') {
+        return {
+            at,
+            typeCode: 0x0d29,
+            typeHex: '0x0D29',
+            model: 'MG8RL',
+            family: 'mg-rl',
+            mppt: 3,
+            nominalPower: 8,
+            battery: 'inverter',
+            batteryVoltage: 410.2,
+            batteryLevel: 64.5,
+            meter: 'yes',
+            emsMode: 0,
+            wallbox: 'no',
+            errors: [],
+        };
+    }
+    return {
+        at,
+        typeCode: 0x0e26,
+        typeHex: '0x0E26',
+        model: 'SH20T',
+        family: 'sh-t',
+        mppt: 3,
+        nominalPower: 20,
+        battery: 'unit2',
+        batteryVoltage: 512.3,
+        batteryLevel: 84.8,
+        batteryCapacity: 40.5,
+        batterySoftware: 'SBHBCU-S_22011.04.02',
+        unit2Level: 85.6,
+        meter: 'yes',
+        meterPower: -3810,
+        emsMode: 0,
+        wallbox: 'no',
+        errors: [],
+    };
+}
 /** Simulated values of the reference installation */
 function simulated(id: string): ioBroker.State | null {
     const now = Date.now();
@@ -27,6 +86,7 @@ function simulated(id: string): ioBroker.State | null {
         ({ val, ack: true, ts, lc: ts, from: 'sim', q: 0 }) as any;
     const s = (now - start) / 1000;
     if (id.endsWith('info.connection')) return st(true);
+    if (id.endsWith('info.device.detection')) return st(JSON.stringify(simulatedDevice()));
     if (id.endsWith('info.lastValueUpdate')) return st(now - 1500);
     if (id.endsWith('info.reconnects')) return st(0);
     if (id.endsWith('.lastRound')) return st(now - 3000);
@@ -78,6 +138,7 @@ const socket: any = {
     sendTo: async (_inst: string, cmd: string, msg: any) => {
         await new Promise(r => setTimeout(r, 600));
         if (cmd === 'probe') return { words: [848], raw: 848, value: 848 * Number(msg.factor || 1), ms: 11 };
+        if (cmd === 'detect') return { ok: true, detection: simulatedDevice() };
         if (cmd === 'wizardTest')
             return {
                 ok: true,

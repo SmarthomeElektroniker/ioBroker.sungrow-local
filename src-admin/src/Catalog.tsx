@@ -72,9 +72,11 @@ import {
     t,
     themeOf,
     unitOf,
+    aliasOf,
     useStates,
     LEVEL_COLORS,
 } from './shared';
+import { D, familyLabel, reasonLabel, useDevice } from './Device';
 import { BusLoadSummary, LoadBar } from './BusLoad';
 import CustomRegisterDialog from './CustomRegisterDialog';
 
@@ -148,8 +150,11 @@ function RegisterCard(props: {
     onDeactivate: (ref: RowRef) => void;
     onEdit?: (ref: RowRef) => void;
     disabled?: boolean;
+    /** register does not fit the detected / chosen device (lib/devices.js support) */
+    fit?: { ok: boolean; reason?: string; args?: (string | number)[]; family?: string };
 }): React.JSX.Element {
     const { refRow: ref } = props;
+    const unfit = !!props.fit && !props.fit.ok;
     const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
         id: ref.key,
         data: { ref },
@@ -178,7 +183,7 @@ function RegisterCard(props: {
                 border: '1px solid',
                 borderColor: 'divider',
                 bgcolor: 'background.paper',
-                opacity: isDragging ? 0.35 : 1,
+                opacity: isDragging ? 0.35 : unfit ? 0.6 : 1,
                 boxShadow: props.compact ? 'none' : '0 1px 2px rgba(0,0,0,0.06)',
                 '&:hover': { borderColor: 'primary.main' },
             }}
@@ -259,6 +264,22 @@ function RegisterCard(props: {
                                 />
                             </Tooltip>
                         ))}
+                    {unfit ? (
+                        <Tooltip
+                            title={t(
+                                'notFitHelp',
+                                familyLabel(String(props.fit?.family || '')),
+                                reasonLabel(props.fit),
+                            )}
+                        >
+                            <Chip
+                                size="small"
+                                variant="outlined"
+                                label={t('notFit')}
+                                sx={{ height: 18, fontSize: 11 }}
+                            />
+                        </Tooltip>
+                    ) : null}
                     {ref.regType === 'holdingRegs' ? (
                         <Chip
                             size="small"
@@ -387,6 +408,7 @@ function GroupColumn(props: {
     onRemoveGroup?: (name: string) => void;
     onEdit: (ref: RowRef) => void;
     disabled?: boolean;
+    fitOf?: (ref: RowRef) => { ok: boolean; reason?: string; args?: (string | number)[]; family?: string };
 }): React.JSX.Element {
     const { group } = props;
     const { setNodeRef, isOver } = useDroppable({ id: `group:${group.name}`, data: { group: group.name } });
@@ -552,6 +574,7 @@ function GroupColumn(props: {
                                 onDeactivate={props.onDeactivate}
                                 onEdit={themeOf(ref.regType, ref.row) === 'custom' ? props.onEdit : undefined}
                                 disabled={props.disabled}
+                                fit={props.fitOf?.(ref)}
                             />
                         ))}
                     </Box>
@@ -598,6 +621,14 @@ export function CatalogView(props: ConfigGenericProps & { onData: (data: Native)
     const [newGroup, setNewGroup] = React.useState('');
     const groups: Group[] = (Array.isArray(data.groups) ? data.groups : []).filter(g => g && g.name);
     const refs = allRows(data);
+    // registers that do not fit the detected / chosen device: greyed with the reason, still tickable
+    const device = useDevice(props, 30000);
+    const fitOf = (ref: RowRef): { ok: boolean; reason?: string; args?: (string | number)[]; family: string } => ({
+        ...D.support(device.resolved.family, ref.regType, unitOf(ref.row), aliasOf(ref.row), {
+            mppt: device.resolved.mppt,
+        }),
+        family: device.resolved.family,
+    });
 
     // measured round durations of the running instance
     const roundIds = groups.map(g => `info.groups.${g.name.replace(/[^A-Za-z0-9_-]/g, '_')}.roundDuration`);
@@ -717,8 +748,13 @@ export function CatalogView(props: ConfigGenericProps & { onData: (data: Native)
             .filter(r => themeOf(r.regType, r.row) === th)
             .sort((a, b) => {
                 // registers the reference device does not answer go to the end of their topic
-                const na = Object.values(metaOf(a.regType, a.row)?.tested || {}).includes('exception') ? 1 : 0;
-                const nb = Object.values(metaOf(b.regType, b.row)?.tested || {}).includes('exception') ? 1 : 0;
+                // registers that do not fit the device, then those the reference device does not answer go to the end
+                const na =
+                    (fitOf(a).ok ? 0 : 2) +
+                    (Object.values(metaOf(a.regType, a.row)?.tested || {}).includes('exception') ? 1 : 0);
+                const nb =
+                    (fitOf(b).ok ? 0 : 2) +
+                    (Object.values(metaOf(b.regType, b.row)?.tested || {}).includes('exception') ? 1 : 0);
                 if (na !== nb) {
                     return na - nb;
                 }
@@ -873,6 +909,7 @@ export function CatalogView(props: ConfigGenericProps & { onData: (data: Native)
                                                 groups={groups.filter(g => g.enabled !== false)}
                                                 onActivate={activate}
                                                 onDeactivate={deactivate}
+                                                fit={fitOf(ref)}
                                             />
                                         ))}
                                     </Box>
@@ -910,6 +947,7 @@ export function CatalogView(props: ConfigGenericProps & { onData: (data: Native)
                                             : removeGroup
                                     }
                                     onEdit={ref => setCustom({ open: true, edit: ref })}
+                                    fitOf={fitOf}
                                 />
                             ))}
                         </Box>
