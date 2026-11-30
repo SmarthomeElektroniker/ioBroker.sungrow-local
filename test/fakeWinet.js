@@ -210,6 +210,12 @@ async function createFakeWinet(opts = {}) {
         zeros(unit, n) {
             units[unit].zeroCount = n;
         },
+        /** Reads that touch one of these protocol addresses answer with Modbus exception 2 (illegal data address) */
+        except(unit, addrs) {
+            for (const a of addrs) {
+                units[unit].exceptions.add(a);
+            }
+        },
         stall(on) {
             state.stalled = on;
         },

@@ -240,9 +240,16 @@ class SungrowLocal extends utils.Adapter {
             this.regsById.set(`${this.namespace}.${r.id}`, r);
         }
 
+        // device detection of the previous run (loaded before the groups are built): a register that does not
+        // fit the known device - e.g. a hybrid register on an SG string inverter - is not polled (see _regFits)
+        await this.setupDeviceInfo();
+
         // groups and their blocks (blocks are built per group, per register type and per unit)
         const maxBlock = parseInt(String(c.maxBlock), 10) || 100;
         const maxGap = Number.isInteger(parseInt(String(c.maxGap), 10)) ? parseInt(String(c.maxGap), 10) : 10;
+        // kept for the rebuild after a fresh detection (rebuildPollBlocks)
+        this.pollRegs = regs;
+        this.blockLimits = { maxBlock, maxGap };
         const groups = [];
         const known = new Set();
         for (const row of Array.isArray(c.groups) ? c.groups : []) {
@@ -257,7 +264,7 @@ class SungrowLocal extends utils.Adapter {
             if (row.enabled === false) {
                 continue;
             }
-            const members = regs.filter(r => r.group === name && r.poll);
+            const members = regs.filter(r => r.group === name && r.poll && this._regFits(r));
             const blocks = [];
             for (const regType of ['inputRegs', 'holdingRegs']) {
                 const units = [...new Set(members.filter(r => r.regType === regType).map(r => r.deviceId))];
@@ -324,8 +331,6 @@ class SungrowLocal extends utils.Adapter {
         );
         await this.subscribeStatesAsync('holdingRegisters.*');
         await this.subscribeStatesAsync('inputRegisters.*');
-        // device detection of the previous run: writing is checked against it until the device answers
-        await this.setupDeviceInfo();
         await this.setupBatteryControl();
 
         const host = String(c.host || '').trim();
@@ -1809,6 +1814,83 @@ class SungrowLocal extends utils.Adapter {
         if (!lockText) {
             this.device.lastLock = '';
         }
+        // a fresh detection may rule registers out (hybrid registers on an SG string inverter ...) or back in:
+        // rebuild the poll blocks of the running poller so those registers stop (or start) being polled
+        this.rebuildPollBlocks();
+    }
+
+    /**
+     * May this register be polled from the currently resolved device? A register that the detected device does
+     * not have is skipped in the poll (the stored register tables of the user are not changed). While nothing is
+     * detected yet (family "unknown") everything the user ticked is polled.
+     *
+     * @param {import('./lib/registers').Reg} reg Register
+     * @returns {boolean} Poll this register
+     */
+    _regFits(reg) {
+        return D.registerFits(this.device.resolved, reg).ok;
+    }
+
+    /**
+     * Rebuilds the poll blocks of the running poller from the stored register tables and the resolved device.
+     * Registers that do not fit the device (e.g. hybrid registers 43000 ff. on an SG8.0RT, which answer with
+     * "illegal data address") are left out. Only the blocks of the existing groups are replaced - the group
+     * timers, the stored configuration and the register objects stay as they are. No-op before the poller runs.
+     *
+     * @returns {boolean} The poll set changed
+     */
+    rebuildPollBlocks() {
+        if (!this.poller || !Array.isArray(this.pollRegs) || !Array.isArray(this.poller.opts.groups)) {
+            return false;
+        }
+        const { maxBlock, maxGap } = this.blockLimits || { maxBlock: 100, maxGap: 10 };
+        const sig = (/** @type {any} */ b) => `${b.deviceId}:${b.regType}:${b.start}:${b.count}`;
+        let changed = false;
+        /** @type {{key: string, reason: string, args?: (string|number)[]}[]} */
+        const skipped = [];
+        for (const group of this.poller.opts.groups) {
+            const members = this.pollRegs.filter(r => r.group === group.name && r.poll);
+            const fitting = [];
+            for (const r of members) {
+                const fit = D.registerFits(this.device.resolved, r);
+                if (fit.ok) {
+                    fitting.push(r);
+                } else {
+                    skipped.push({ key: r.id, reason: String(fit.reason), args: fit.args });
+                }
+            }
+            const blocks = [];
+            for (const regType of ['inputRegs', 'holdingRegs']) {
+                const units = [...new Set(fitting.filter(r => r.regType === regType).map(r => r.deviceId))];
+                for (const unit of units) {
+                    blocks.push(
+                        ...buildBlocks(
+                            fitting.filter(r => r.regType === regType && r.deviceId === unit),
+                            maxBlock,
+                            maxGap,
+                        ),
+                    );
+                }
+            }
+            if (group.blocks.map(sig).join('|') !== blocks.map(sig).join('|')) {
+                group.blocks = blocks;
+                changed = true;
+            }
+        }
+        if (changed) {
+            // groupsByName maps to the same group objects (blocks replaced in place) - nothing else to refresh
+            const by = {};
+            for (const s of skipped) {
+                (by[s.reason] = by[s.reason] || []).push(s.key.replace(/^(inputRegisters|holdingRegisters)\./, ''));
+            }
+            const why = Object.entries(by)
+                .map(([reason, ids]) => `${D.reasonText({ reason })} (${ids.length})`)
+                .join(', ');
+            this.log.info(
+                `Poll set updated for the detected device (${D.FAMILY_LABELS[this.device.resolved.family] || this.device.resolved.family})${why ? `: not polled - ${why}` : ''}`,
+            );
+        }
+        return changed;
     }
 
     /**

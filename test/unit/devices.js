@@ -189,6 +189,32 @@ describe('devices: registers per family', () => {
         }
         assert.strictEqual(D.reasonText({ reason: 'mppt', args: [2] }), 'the model has 2 MPPT only');
     });
+
+    it('registerFits: an SG string inverter does not poll hybrid registers (43000 ff. / 13028-13046)', () => {
+        const reg = (regType, deviceId, alias) => ({ regType, deviceId, alias });
+        // forum 85867: SG8.0RT polled the hybrid FC4 registers 13028-13046 (alias 43029-43047) - illegal data address
+        const sg = { family: 'sg-rs-rt', mppt: 2, battery: 'none', meter: 'yes', wallbox: 'no' };
+        assert.strictEqual(D.registerFits(sg, reg('inputRegs', 1, 43034)).reason, 'hybridOnly'); // FC4 13033
+        assert.strictEqual(D.registerFits(sg, reg('inputRegs', 1, 43029)).reason, 'hybridOnly'); // FC4 13028
+        assert.strictEqual(D.registerFits(sg, reg('holdingRegs', 1, 53050)).reason, 'hybridOnly'); // EMS hold reg
+        assert.strictEqual(D.registerFits(sg, reg('inputRegs', 2, 40744)).reason, 'hybridOnly'); // battery at unit 2
+        // the registers an SG-RT really has stay polled (incl. the four added in 0.7.1)
+        for (const a of [35003, 35017, 35031, 35083, 35091, 35144, 35006, 35081, 35113, 35147]) {
+            assert.ok(D.registerFits(sg, reg('inputRegs', 1, a)).ok, String(a));
+        }
+        // a hybrid (SH-T) keeps its hybrid registers
+        const sh = { family: 'sh-t', mppt: 3, battery: 'unit2', meter: 'yes', wallbox: 'no' };
+        assert.ok(D.registerFits(sh, reg('inputRegs', 1, 43034)).ok);
+        assert.ok(D.registerFits(sh, reg('holdingRegs', 1, 53050)).ok);
+        // SG-CX without a meter channel: no meter registers
+        assert.strictEqual(
+            D.registerFits({ family: 'sg-cx-ktl', battery: 'none', meter: 'no' }, reg('inputRegs', 1, 35083)).reason,
+            'sgMeter',
+        );
+        // nothing detected yet (family unknown): everything the user ticked is polled
+        assert.ok(D.registerFits({ family: 'unknown' }, reg('inputRegs', 1, 43034)).ok);
+        assert.ok(D.registerFits(D.resolve({}, null), reg('holdingRegs', 1, 53050)).ok);
+    });
 });
 
 describe('devices: overrule by the user and write locks', () => {
@@ -722,6 +748,75 @@ describe('devices: detection over the poller against the simulated WiNet-S2', fu
             /writing is locked for this device family \(SG-RS \/ SG-RT\)/,
         );
         assert.ok(fake.state.requests.every(r => r.addr < 13000));
+    });
+
+    it('poll set: a detected SG inverter stops polling the hybrid registers (forum 85867)', async () => {
+        fake = await createFakeWinet({ units: { 1: {} } });
+        fake.set(1, 'input', 4999, [0x2433, 100]); // SG8.0RT type code + nominal power
+        fake.set(1, 'input', 5016, s32(70000)); // 35017 total DC power - an SG register, really there
+        fake.set(1, 'input', 5082, s32(-500)); // meter power for the SG meter detection
+        // the hybrid FC4 registers 13028-13046 the RT does not have answer "illegal data address" (exception 2)
+        fake.except(1, [13028, 13033, 13038]);
+
+        const rows = [
+            { _address: 35017, name: 'dc', type: 'int32sw', group: 'live' }, // SG, protocol addr 5016
+            { _address: 43034, name: 'hyb', type: 'int32sw', group: 'live' }, // hybrid, protocol addr 13033
+            { _address: 43039, name: 'cap', type: 'uint16', group: 'live' }, // hybrid, protocol addr 13038
+        ];
+        const regs = R.normalise('inputRegs', rows).regs;
+        const initial = R.buildBlocks(regs, 100, 10); // an undetected device would poll all of them
+        assert.ok(
+            initial.some(b => b.start >= 13000),
+            'before the detection the hybrid block is part of the poll set',
+        );
+
+        const log = { debug() {}, info() {}, warn() {}, error() {} };
+        p = new Poller({
+            host: fake.host,
+            port: fake.port,
+            groups: [{ name: 'live', interval: 400, timeout: 1000, pauseAfter: 0, blocks: initial }],
+            requestGap: 5,
+            createClient: () => new ModbusRTU(),
+            timers: { setTimeout, clearTimeout },
+            log,
+        });
+        const a = createAdapter();
+        a.config = {};
+        a.poller = p;
+        a.pollRegs = regs;
+        a.blockLimits = { maxBlock: 100, maxGap: 10 };
+        a.wirePoller(p, false);
+        await a.setupDeviceInfo();
+        p.start();
+        const t0 = Date.now();
+        while (!a.device.fresh && Date.now() - t0 < 8000) {
+            await sleep(30);
+        }
+        assert.strictEqual(a.device.detection.family, 'sg-rs-rt');
+        const live = p.opts.groups[0];
+        // applyDevice sets device.fresh before it rebuilds: wait for the rebuild to take effect
+        const t1 = Date.now();
+        while (live.blocks.some(b => b.start >= 13000) && Date.now() - t1 < 3000) {
+            await sleep(20);
+        }
+        assert.ok(
+            live.blocks.every(b => b.start < 13000),
+            'the hybrid block is removed from the poll set after the detection',
+        );
+        assert.ok(
+            live.blocks.some(b => b.regType === 'inputRegs' && b.start <= 5016 && b.start + b.count > 5016),
+            'the SG register stays polled',
+        );
+        assert.ok(a.logsOf('info').some(m => m.startsWith('Poll set updated for the detected device')));
+        // the hybrid registers are not polled any more: no new illegal-data-address keeps coming
+        await sleep(500); // let a round that was in flight at the rebuild finish
+        const before = fake.count(r => r.unit === 1 && r.addr >= 13000);
+        await sleep(700); // more than one poll interval (400 ms)
+        assert.strictEqual(
+            fake.count(r => r.unit === 1 && r.addr >= 13000),
+            before,
+            'no hybrid read after the rebuild',
+        );
     });
 });
 
