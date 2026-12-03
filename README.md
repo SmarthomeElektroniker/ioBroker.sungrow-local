@@ -405,7 +405,7 @@ requests, late answers, total failure and connection loss.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### 0.7.1 (2026-11-30)
+### 0.7.1 (2026-12-03)
 
 - **Bugfix – SG string inverters no longer poll hybrid registers:** a detected SG string inverter (e.g. the
   SG8.0RT of forum thread 85867) does not have the hybrid registers (43000 ff. / FC4 13028–13046) and answered
