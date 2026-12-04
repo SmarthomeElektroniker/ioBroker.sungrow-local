@@ -87,6 +87,8 @@ class SungrowLocal extends utils.Adapter {
         this.on('ready', () => this.onReadySafe());
         this.on('stateChange', this.onStateChange.bind(this));
         this.on('unload', this.onUnload.bind(this));
+        /** Signature of the last logged set of ticked but not polled registers (see logSkipped) */
+        this.skippedLogged = '';
         this.on('message', obj => this.background(() => this.onMessage(obj), 'message'));
         /** set as soon as the adapter stops: errors of background tasks are expected then (DB closed) */
         this.unloading = false;
@@ -1856,7 +1858,12 @@ class SungrowLocal extends utils.Adapter {
                 if (fit.ok) {
                     fitting.push(r);
                 } else {
-                    skipped.push({ key: r.id, reason: String(fit.reason), args: fit.args });
+                    skipped.push({
+                        key: r.id,
+                        label: `${r.deviceId !== 1 ? `unit ${r.deviceId} ` : ''}${r.alias} ${r.name || ''}`.trim(),
+                        reason: String(fit.reason),
+                        args: fit.args,
+                    });
                 }
             }
             const blocks = [];
@@ -1879,18 +1886,44 @@ class SungrowLocal extends utils.Adapter {
         }
         if (changed) {
             // groupsByName maps to the same group objects (blocks replaced in place) - nothing else to refresh
-            const by = {};
-            for (const s of skipped) {
-                (by[s.reason] = by[s.reason] || []).push(s.key.replace(/^(inputRegisters|holdingRegisters)\./, ''));
-            }
-            const why = Object.entries(by)
-                .map(([reason, ids]) => `${D.reasonText({ reason })} (${ids.length})`)
-                .join(', ');
             this.log.info(
-                `Poll set updated for the detected device (${D.FAMILY_LABELS[this.device.resolved.family] || this.device.resolved.family})${why ? `: not polled - ${why}` : ''}`,
+                `Poll set updated for the detected device (${D.FAMILY_LABELS[this.device.resolved.family] || this.device.resolved.family})${skipped.length ? `: ${skipped.length} ticked register(s) not polled` : ''}`,
             );
         }
+        this.logSkipped(skipped);
         return changed;
+    }
+
+    /**
+     * Names the ticked registers that are not polled, with the reason (forum suggestion of Alex1808, 03.12.2026):
+     * one info line per reason with the addresses and names as in the register table, at most 15 per line. Logged
+     * when the set differs from the last logged one - so once after the start and again only after a change
+     * (detection, settings), never every round.
+     *
+     * @param {{key: string, label: string, reason: string, args?: (string|number)[]}[]} skipped Registers left out
+     */
+    logSkipped(skipped) {
+        const sig = skipped
+            .map(s => `${s.key}:${s.reason}`)
+            .sort()
+            .join('|');
+        if (sig === this.skippedLogged) {
+            return;
+        }
+        this.skippedLogged = sig;
+        /** @type {Map<string, {text: string, labels: string[]}>} */
+        const by = new Map();
+        for (const s of skipped) {
+            const text = D.reasonText({ reason: s.reason, args: s.args });
+            const e = by.get(text) || { text, labels: [] };
+            e.labels.push(s.label);
+            by.set(text, e);
+        }
+        for (const { text, labels } of by.values()) {
+            const shown = labels.slice(0, 15).join(', ');
+            const more = labels.length > 15 ? ` … (+${labels.length - 15})` : '';
+            this.log.info(`Ticked but not polled - ${text}: ${shown}${more}`);
+        }
     }
 
     /**

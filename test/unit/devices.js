@@ -761,7 +761,7 @@ describe('devices: detection over the poller against the simulated WiNet-S2', fu
         const rows = [
             { _address: 35017, name: 'dc', type: 'int32sw', group: 'live' }, // SG, protocol addr 5016
             { _address: 43034, name: 'hyb', type: 'int32sw', group: 'live' }, // hybrid, protocol addr 13033
-            { _address: 43039, name: 'cap', type: 'uint16', group: 'live' }, // hybrid, protocol addr 13038
+            { _address: 43039, name: 'cap', type: 'uint16be', group: 'live' }, // hybrid, protocol addr 13038
         ];
         const regs = R.normalise('inputRegs', rows).regs;
         const initial = R.buildBlocks(regs, 100, 10); // an undetected device would poll all of them
@@ -808,6 +808,15 @@ describe('devices: detection over the poller against the simulated WiNet-S2', fu
             'the SG register stays polled',
         );
         assert.ok(a.logsOf('info').some(m => m.startsWith('Poll set updated for the detected device')));
+        // the ticked registers that are left out are named with the reason (forum suggestion, 03.12.2026)
+        const named = a.logsOf('info').filter(m => m.startsWith('Ticked but not polled - '));
+        assert.strictEqual(named.length, 1, named.join('\n'));
+        assert.match(named[0], /not in the SG protocol \(hybrid inverters only\): 43034 hyb, 43039 cap$/);
+        // once only: a rebuild with the same result does not repeat the lines
+        a.rebuildPollBlocks();
+        a.logSkipped([]);
+        a.logSkipped([]);
+        assert.strictEqual(a.logsOf('info').filter(m => m.startsWith('Ticked but not polled - ')).length, 1);
         // the hybrid registers are not polled any more: no new illegal-data-address keeps coming
         await sleep(500); // let a round that was in flight at the rebuild finish
         const before = fake.count(r => r.unit === 1 && r.addr >= 13000);
