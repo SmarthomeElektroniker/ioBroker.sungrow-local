@@ -410,11 +410,13 @@ requests, late answers, total failure and connection loss.
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.7.3 (2026-12-29)
+
 - README: note for SG users whose statistics (history, InfluxDB/SQL, SourceAnalytix) were attached to the old total
   yield `35004` – the value is now in `35144`. Thanks to Alex1808 for the hint.
 - Roles: holding registers that are only read (writing not released) now have the role `value` instead of `level`,
-  as the ioBroker role list requires. With *Allow write* ticked the role stays `level`.
+  as the ioBroker role list requires. With *Allow write* ticked the role stays `level`. Existing objects are
+  updated at the start; IDs, values and custom settings (e.g. history) stay.
 
 ### 0.7.2 (2026-12-04)
 

@@ -552,6 +552,63 @@ tests.integration(path.join(__dirname, '..'), {
             });
         });
 
+        suite('Role fits the access (0.7.3)', getHarness => {
+            it('existing objects: read only level -> value, writable stays level; custom settings and value stay', async function () {
+                this.timeout(60000);
+                const harness = getHarness();
+                const ns = 'sungrow-local.0';
+                const readId = `${ns}.holdingRegisters.1.53050_EMS_mode_selection`;
+                const writeId = `${ns}.holdingRegisters.1.53051_Charge_discharge_command`;
+                // objects as created by 0.7.2, with settings of the user
+                const custom = { 'history.0': { enabled: true, changesOnly: true, aliasId: 'my.name' } };
+                const extra = { smartName: { de: 'Betriebsart' }, color: '#123456' };
+                for (const [id, write] of [
+                    [readId, false],
+                    [writeId, true],
+                ]) {
+                    await harness.objects.setObjectAsync(id, {
+                        type: 'state',
+                        common: { name: 'old', role: 'level', type: 'number', read: true, write, custom, ...extra },
+                        native: {},
+                    });
+                    await harness.states.setStateAsync(id, { val: 2, ack: true });
+                }
+                const instObj = await harness.objects.getObjectAsync('system.adapter.sungrow-local.0');
+                instObj.native = {
+                    ...io.native,
+                    holdingRegs: io.native.holdingRegs.map(r =>
+                        r._address === 53051 ? { ...r, allowWrite: true } : r,
+                    ),
+                    host: '127.0.0.1',
+                    port: 1,
+                    groups: [],
+                };
+                await harness.objects.setObjectAsync('system.adapter.sungrow-local.0', instObj);
+                await harness.startAdapterAndWait();
+                let read;
+                let write;
+                const end = Date.now() + 20000;
+                while (Date.now() < end) {
+                    read = await harness.objects.getObjectAsync(readId);
+                    write = await harness.objects.getObjectAsync(writeId);
+                    if (read.common.role === 'value' && write.common.name !== 'old') {
+                        break;
+                    }
+                    await new Promise(r => setTimeout(r, 300));
+                }
+                assert.deepStrictEqual([read.common.role, read.common.write], ['value', false]);
+                assert.deepStrictEqual([write.common.role, write.common.write], ['level', true]);
+                for (const [id, obj] of [
+                    [readId, read],
+                    [writeId, write],
+                ]) {
+                    assert.deepStrictEqual(obj.common.custom, custom, 'custom settings stay');
+                    assert.deepStrictEqual({ smartName: obj.common.smartName, color: obj.common.color }, extra);
+                    assert.strictEqual((await harness.states.getStateAsync(id)).val, 2, 'value stays');
+                }
+            });
+        });
+
         suite('English default group names (0.5.0)', getHarness => {
             let fake;
             before(async () => {
