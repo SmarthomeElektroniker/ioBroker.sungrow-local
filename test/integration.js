@@ -760,7 +760,7 @@ tests.integration(path.join(__dirname, '..'), {
                 instObj.native = {
                     ...io.native,
                     holdingRegs: io.native.holdingRegs.map(r =>
-                        r._address === 53051 ? { ...r, role: 'level.mode' } : r,
+                        r._address === 53051 ? { ...r, role: 'level.mode', allowWrite: true } : r,
                     ),
                     host: '127.0.0.1',
                     port: 1,

@@ -413,6 +413,9 @@ requests, late answers, total failure and connection loss.
 ### **WORK IN PROGRESS**
 - README: note for SG users whose statistics (history, InfluxDB/SQL, SourceAnalytix) were attached to the old total
   yield `35004` – the value is now in `35144`. Thanks to Alex1808 for the hint.
+- Roles: holding registers that are only read (writing not released) now have the role `value` instead of `level`,
+  as the ioBroker role list requires. With *Allow write* ticked the role stays `level`.
+
 ### 0.7.2 (2026-12-04)
 
 - **Log – ticked but not polled registers are named:** ticked registers that are not polled for the detected

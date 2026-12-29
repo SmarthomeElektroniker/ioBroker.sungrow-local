@@ -86,6 +86,18 @@ describe('registers: compatibility with ioBroker.modbus', () => {
         assert.strictEqual(regs[0].role, 'level');
     });
 
+    it('role level only for writable states: a read-only holding register gets a value role', () => {
+        const role = (row, regType = 'holdingRegs') =>
+            R.normalise(regType, [{ _address: 53050, name: 'EMS', ...row }]).regs[0].role;
+        assert.strictEqual(role({ role: 'level', allowWrite: false }), 'value');
+        assert.strictEqual(role({ role: 'level.mode', allowWrite: false }), 'value');
+        assert.strictEqual(role({ role: 'level.temperature', allowWrite: false }), 'value.temperature');
+        assert.strictEqual(role({ role: 'level', allowWrite: true }), 'level');
+        assert.strictEqual(role({ role: 'level' }), 'level'); // rows of older versions stay writable
+        assert.strictEqual(role({ role: 'value.power', allowWrite: false }), 'value.power');
+        assert.strictEqual(role({ role: 'level' }, 'inputRegs'), 'value');
+    });
+
     it('computes the protocol addresses that ioBroker.modbus stored (_address minus 30001/40001)', () => {
         const stored = JSON.parse(fs.readFileSync(path.join(fixtures, 'modbus-stored-addresses.json'), 'utf8'));
         for (const [regType, list] of Object.entries(stored)) {
@@ -233,8 +245,9 @@ describe('registers: display columns (0.2.0) - IDs stay, only names/roles/units/
             40744: 'value.battery',
             43002: 'value.energy.produced',
             43036: 'value.energy.consumed',
-            53050: 'level',
-            73031: 'level',
+            // delivered without write permission: read only (see roleForAccess)
+            53050: 'value',
+            73031: 'value',
         };
         for (const [a, role] of Object.entries(expect)) {
             assert.strictEqual(byAlias(Number(a)).role, role, a);
